@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{0316961b-6e0e-453c-9668-9cadbcd5bfe1}</ProjectGuid>
+    <RootNamespace>game</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <CharacterSet>Unicode</CharacterSet>
+    <PlatformToolset>v145</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <PlatformToolset>v145</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\Common.props" />
+    <Import Project="..\SDL3_import.props" />
+    <Import Project="..\Win32.props" />
+    <Import Project="..\Debug.props" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\Common.props" />
+    <Import Project="..\SDL3_import.props" />
+    <Import Project="..\Win32.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\corelib\corelib.vcxproj">
+      <Project>{8bc79362-f8ba-4986-808e-a0004717070b}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\thirdparty\SDL\VisualC\SDL\SDL.vcxproj">
+      <Project>{81ce8daf-ebb2-4761-8e45-b71abcca8c68}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Assert_Win32.cpp" />
+    <ClCompile Include="Boot.cpp" />
+    <ClCompile Include="ConvUtil_Win32.cpp" />
+    <ClCompile Include="FileSystem.cpp" />
+    <ClCompile Include="Main_SDL.cpp" />
+    <ClCompile Include="Mem_Win32.cpp" />
+    <ClCompile Include="PathUtils.cpp" />
+    <ClCompile Include="SingletonManager.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\include\rkit\Core\Algorithm.h" />
+    <ClInclude Include="..\include\rkit\Core\Atomic.h" />
+    <ClInclude Include="..\include\rkit\Core\CharacterEncoding.h" />
+    <ClInclude Include="..\include\rkit\Core\CharacterEncodingValidator.h" />
+    <ClInclude Include="..\include\rkit\Core\CharCompare.h" />
+    <ClInclude Include="..\include\rkit\Core\CoreDefs.h" />
+    <ClInclude Include="..\include\rkit\Core\CoreLib.h" />
+    <ClInclude Include="..\include\rkit\Core\CoreProtos.h" />
+    <ClInclude Include="..\include\rkit\Core\Format.h" />
+    <ClInclude Include="..\include\rkit\Core\Hasher.h" />
+    <ClInclude Include="..\include\rkit\Core\HashTable.h" />
+    <ClInclude Include="..\include\rkit\Core\HashValue.h" />
+    <ClInclude Include="..\include\rkit\Core\Memory.h" />
+    <ClInclude Include="..\include\rkit\Core\NewDelete.h" />
+    <ClInclude Include="..\include\rkit\Core\NoCopy.h" />
+    <ClInclude Include="..\include\rkit\Core\Opaque.h" />
+    <ClInclude Include="..\include\rkit\Core\OpaquePairing.h" />
+    <ClInclude Include="..\include\rkit\Core\Optional.h" />
+    <ClInclude Include="..\include\rkit\Core\RKitAssert.h" />
+    <ClInclude Include="..\include\rkit\Core\Span.h" />
+    <ClInclude Include="..\include\rkit\Core\StaticArray.h" />
+    <ClInclude Include="..\include\rkit\Core\String.h" />
+    <ClInclude Include="..\include\rkit\Core\StringUtil.h" />
+    <ClInclude Include="..\include\rkit\Core\StringView.h" />
+    <ClInclude Include="..\include\rkit\Core\TypeList.h" />
+    <ClInclude Include="..\include\rkit\Core\TypeTraits.h" />
+    <ClInclude Include="..\include\rkit\Core\TypeTuple.h" />
+    <ClInclude Include="..\include\rkit\Core\UniquePtr.h" />
+    <ClInclude Include="..\include\rkit\Core\Vector.h" />
+    <ClInclude Include="FileSystem.h" />
+    <ClInclude Include="Main.h" />
+    <ClInclude Include="PathUtils.h" />
+    <ClInclude Include="SingletonManager.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

@@ -1,0 +1,150 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="Header Files\rkit">
+      <UniqueIdentifier>{773d07fb-079e-45b8-9442-9015e475b7c6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\rkit\Core">
+      <UniqueIdentifier>{55def2f1-9bb2-4d93-8a8e-e317303a93ce}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Main_SDL.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Boot.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Assert_Win32.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Mem_Win32.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ConvUtil_Win32.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="SingletonManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="FileSystem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="PathUtils.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="FileSystem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\CoreProtos.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\UniquePtr.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Memory.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\CharacterEncoding.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Span.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\String.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\StringView.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Algorithm.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Atomic.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\NoCopy.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\CoreDefs.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Hasher.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\HashValue.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="SingletonManager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\CharacterEncodingValidator.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\CharCompare.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\CoreLib.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Format.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\NewDelete.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\RKitAssert.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\StaticArray.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\StringUtil.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\TypeList.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\TypeTraits.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\TypeTuple.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Opaque.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\OpaquePairing.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Optional.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Main.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Vector.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\HashTable.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="PathUtils.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
