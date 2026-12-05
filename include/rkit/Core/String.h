@@ -83,6 +83,7 @@ namespace rkit
 		static constexpr CharacterEncoding kEncoding = TEncoding;
 
 		BaseString();
+		BaseString(BaseStringView<TChar, TEncoding> stringView);
 		BaseString(const BaseString &other);
 		BaseString(BaseString &&other) noexcept;
 		BaseString(BaseStringConstructionBuffer<TChar> &&other) noexcept;
@@ -92,11 +93,14 @@ namespace rkit
 		BaseString &operator=(BaseString &&other) noexcept;
 		BaseString &operator=(BaseStringConstructionBuffer<TChar> &&other) noexcept;
 
+		BaseString operator+(const BaseStringView<TChar, TEncoding> &other) const;
+		BaseString &operator+=(const BaseStringView<TChar, TEncoding> &other);
+
 		void Set(const View_t &strView);
 		void Set(const Span<const TChar> &strView);
 
 		template<class TOtherChar, CharacterEncoding TOtherEncoding>
-		void ConvertFrom(const BaseStringView<TOtherChar, TOtherEncoding> &strView);
+		RKIT_NODISCARD bool ConvertFrom(const BaseStringView<TOtherChar, TOtherEncoding> &strView);
 
 		template<class TOtherChar>
 		RKIT_NODISCARD bool ConvertFromSpan(const Span<const TOtherChar> &chars, CharacterEncoding encoding);
@@ -357,6 +361,17 @@ rkit::BaseString<TChar, TEncoding, TStaticSize>::BaseString()
 
 
 template<class TChar, rkit::CharacterEncoding TEncoding, size_t TStaticSize>
+rkit::BaseString<TChar, TEncoding, TStaticSize>::BaseString(BaseStringView<TChar, TEncoding> stringView)
+	: m_chars(nullptr)
+	, m_length(0)
+{
+	m_staticString[0] = static_cast<TChar>(0);
+	m_chars = m_staticString;
+
+	Set(stringView);
+}
+
+template<class TChar, rkit::CharacterEncoding TEncoding, size_t TStaticSize>
 rkit::BaseString<TChar, TEncoding, TStaticSize>::BaseString(const BaseString &other)
 	: m_chars(nullptr)
 	, m_length(other.m_length)
@@ -498,6 +513,22 @@ rkit::BaseString<TChar, TEncoding, TStaticSize> &rkit::BaseString<TChar, TEncodi
 
 	m_length = span.Count();
 
+	return *this;
+}
+
+
+template<class TChar, rkit::CharacterEncoding TEncoding, size_t TStaticSize>
+rkit::BaseString<TChar, TEncoding, TStaticSize> rkit::BaseString<TChar, TEncoding, TStaticSize>::operator+(const BaseStringView<TChar, TEncoding> &other) const
+{
+	rkit::BaseString cloned = (*this);
+	cloned.Append(other.ToSpan());
+	return cloned;
+}
+
+template<class TChar, rkit::CharacterEncoding TEncoding, size_t TStaticSize>
+rkit::BaseString<TChar, TEncoding, TStaticSize> &rkit::BaseString<TChar, TEncoding, TStaticSize>::operator+=(const BaseStringView<TChar, TEncoding> &other)
+{
+	Append(other.ToSpan());
 	return *this;
 }
 
@@ -665,9 +696,9 @@ void rkit::BaseString<TChar, TEncoding, TStaticSize>::Set(const Span<const TChar
 
 template<class TChar, rkit::CharacterEncoding TEncoding, size_t TStaticSize>
 template<class TOtherChar, rkit::CharacterEncoding TOtherEncoding>
-void rkit::BaseString<TChar, TEncoding, TStaticSize>::ConvertFrom(const BaseStringView<TOtherChar, TOtherEncoding> &strView)
+bool rkit::BaseString<TChar, TEncoding, TStaticSize>::ConvertFrom(const BaseStringView<TOtherChar, TOtherEncoding> &strView)
 {
-	this->ConvertFromSpan(strView.ToSpan(), TOtherEncoding);
+	return this->ConvertFromSpan(strView.ToSpan(), TOtherEncoding);
 }
 
 template<class TChar, rkit::CharacterEncoding TEncoding, size_t TStaticSize>
@@ -683,7 +714,10 @@ bool rkit::BaseString<TChar, TEncoding, TStaticSize>::ConvertFromSpan(const Span
 	Span<const TOtherChar> inChars = charsRef;
 
 	if (sizeof(TOtherChar) == sizeof(TChar) && IsCharacterEncodingCompatible(encoding, TEncoding))
-		return this->Set(inChars.ReinterpretCast<const TChar>());
+	{
+		this->Set(inChars.ReinterpretCast<const TChar>());
+		return true;
+	}
 
 	StaticArray<TChar, TStaticSize - 1> staticBuffer;
 	size_t staticCharsEmitted = 0;

@@ -28,9 +28,7 @@ namespace rgame
 	class RegisteredSingleton : public IRegisteredSingleton
 	{
 	public:
-		typedef rkit::UniquePtr<T> (*FactoryFunction_t)();
-
-		static void RegisterWithFactory(FactoryFunction_t factory);
+		static rkit::UniquePtr<T> Create();
 		static void Register();
 
 		static T &GetInstance();
@@ -65,19 +63,16 @@ namespace rgame
 	template<class T>
 	void RegisteredSingleton<T>::Register()
 	{
-		RegisterWithFactory(rkit::New<T>);
-	}
-
-	template<class T>
-	void RegisteredSingleton<T>::RegisterWithFactory(FactoryFunction_t factory)
-	{
 		static_assert(std::is_base_of_v<RegisteredSingleton<T>, T>, "Singleton base is the wrong type");
 
 		IRegisteredSingleton *registeredSingleton = RegisteredSingleton<T>::ms_unregisteredInstance.Get();
 		if (registeredSingleton)
 			return;
 
-		RegisteredSingleton<T>::ms_unregisteredInstance = factory();
+		if (RegisteredSingleton<T>::ms_instance != nullptr)
+			return;
+
+		RegisteredSingleton<T>::ms_unregisteredInstance = T::Create();
 		registeredSingleton = RegisteredSingleton<T>::ms_unregisteredInstance.Get();
 
 		registeredSingleton->RegisterDependencies();
@@ -86,6 +81,15 @@ namespace rgame
 		SingletonManager::ms_firstSingleton = std::move(RegisteredSingleton<T>::ms_unregisteredInstance);
 
 		RegisteredSingleton<T>::ms_instance = static_cast<T *>(registeredSingleton);
+
+		registeredSingleton->Initialize();
+	}
+
+	template<class T>
+	T &RegisteredSingleton<T>::GetInstance()
+	{
+		RKIT_ASSERT(ms_instance != nullptr);
+		return *ms_instance;
 	}
 
 	template<class T>

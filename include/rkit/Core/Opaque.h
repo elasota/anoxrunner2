@@ -59,7 +59,7 @@ namespace rkit
 	class Opaque
 	{
 	public:
-		friend class priv::OpaqueDestructor<TImpl>;
+		friend struct priv::OpaqueDestructor<TImpl>;
 
 		template<class... TArgs>
 		explicit Opaque(TArgs&&... args);

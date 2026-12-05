@@ -94,7 +94,7 @@ namespace rkit
 
 		T &Last() const;
 
-		template<class TOther>
+		template<class TOther, typename = std::enable_if_t<std::is_convertible_v<T *, TOther*>>>
 		operator Span<TOther>() const;
 
 		SpanToISpanRefWrapper<T> ToRefISpan() const;
@@ -459,7 +459,7 @@ T &rkit::Span<T>::Last() const
 }
 
 template<class T>
-template<class TOther>
+template<class TOther, typename>
 rkit::Span<T>::operator Span<TOther>() const
 {
 	return Span<TOther>(m_arr, m_count);

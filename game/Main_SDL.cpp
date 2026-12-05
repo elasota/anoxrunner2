@@ -26,7 +26,7 @@ SDL_AppResult SDL_AppInit(void **appState, int argc, char *argv[])
 {
 	rkit::Vector<rkit::String> args;
 
-	for (int i = 0; i < argc; i++)
+	for (int i = 1; i < argc; i++)
 	{
 		const char *arg = argv[i];
 

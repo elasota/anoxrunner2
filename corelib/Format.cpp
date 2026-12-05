@@ -1,16 +1,17 @@
-#include "rkit/Core/CoreLib.h"
+#include <rkit/Core/CoreLib.h>
+#include <rkit/Core/CoreProtos.h>
 
-#include "rkit/Core/Format.h"
-#include "rkit/Core/StringView.h"
+#include <rkit/Core/Format.h>
+#include <rkit/Core/StringView.h>
 
-#include "ryu/ryu.h"
+#include <ryu/ryu.h>
 
 namespace rkit::text
 {
 	template<class TChar, CharacterEncoding TEncoding>
-	void FormatStringImpl(IFormatStringWriter<TChar> &writer, const BaseStringSliceView<TChar, TEncoding> &fmtRef, const FormatParameterList<TChar> &paramListRef)
+	void FormatStringImpl(IFormatStringWriter<TChar> &writer, const BaseStringView<TChar, TEncoding> &fmtRef, const FormatParameterList<TChar> &paramListRef)
 	{
-		const BaseStringSliceView<TChar, TEncoding> fmt = fmtRef;
+		const BaseStringView<TChar, TEncoding> fmt = fmtRef;
 		const FormatParameterList<TChar> paramList = paramListRef;
 
 		const size_t fmtStringLength = fmt.Length();
@@ -108,7 +109,7 @@ namespace rkit::text
 
 namespace rkit::text::formatters
 {
-	void FormatSignedInt(IFormatStringWriter<Utf8Char_t> &writer, intmax_t value)
+	void RKIT_CORELIB_API FormatSignedInt(IFormatStringWriter<Utf8Char_t> &writer, intmax_t value)
 	{
 		if (value == 0)
 		{
@@ -151,7 +152,7 @@ namespace rkit::text::formatters
 		writer.WriteChars(ConstSpan<Utf8Char_t>(outChars + strStartPos, kMaxChars - strStartPos));
 	}
 
-	void FormatUnsignedInt(IFormatStringWriter<Utf8Char_t> &writer, uintmax_t value)
+	void RKIT_CORELIB_API FormatUnsignedInt(IFormatStringWriter<Utf8Char_t> &writer, uintmax_t value)
 	{
 		if (value == 0)
 		{
@@ -178,7 +179,7 @@ namespace rkit::text::formatters
 		writer.WriteChars(ConstSpan<Utf8Char_t>(outChars + strStartPos, kMaxChars - strStartPos));
 	}
 
-	void FormatFloat(IFormatStringWriter<Utf8Char_t> &writer, float f)
+	void RKIT_CORELIB_API FormatFloat(IFormatStringWriter<Utf8Char_t> &writer, float f)
 	{
 		Utf8Char_t floatChars[16];
 		int nChars = f2s_buffered_n(f, ReinterpretUtf8CharToAnsiChar(floatChars));
@@ -186,7 +187,7 @@ namespace rkit::text::formatters
 		writer.WriteChars(ConstSpan<Utf8Char_t>(floatChars, static_cast<size_t>(nChars)));
 	}
 
-	void FormatDouble(IFormatStringWriter<Utf8Char_t> &writer, double f)
+	void RKIT_CORELIB_API FormatDouble(IFormatStringWriter<Utf8Char_t> &writer, double f)
 	{
 		Utf8Char_t doubleChars[25];
 		int nChars = d2s_buffered_n(f, ReinterpretUtf8CharToAnsiChar(doubleChars));
@@ -194,12 +195,12 @@ namespace rkit::text::formatters
 		writer.WriteChars(ConstSpan<Utf8Char_t>(doubleChars, static_cast<size_t>(nChars)));
 	}
 
-	void FormatCString(IFormatStringWriter<char> &writer, const char *str)
+	void RKIT_CORELIB_API FormatCString(IFormatStringWriter<char> &writer, const char *str)
 	{
 		writer.WriteChars(ConstSpan<char>(str, strlen(str)));
 	}
 
-	void FormatUtf8String(IFormatStringWriter<Utf8Char_t> &writer, const Utf8Char_t *str)
+	void RKIT_CORELIB_API FormatUtf8String(IFormatStringWriter<Utf8Char_t> &writer, const Utf8Char_t *str)
 	{
 		writer.WriteChars(StringView::FromCString(str).ToSpan());
 	}
@@ -207,8 +208,8 @@ namespace rkit::text::formatters
 
 namespace rkit::text
 {
-	void FormatUtf8String(IFormatStringWriter<Utf8Char_t> &writer, const Utf8Char_t *fmtChars, size_t numFmtChars, const FormatParameter<Utf8Char_t> *fmtParameters, size_t numFmtParameters)
+	void RKIT_CORELIB_API FormatUtf8String(IFormatStringWriter<Utf8Char_t> &writer, const Utf8Char_t *fmtChars, size_t numFmtChars, const FormatParameter<Utf8Char_t> *fmtParameters, size_t numFmtParameters)
 	{
-		FormatStringImpl(writer, StringSliceView(fmtChars, numFmtChars), ConstSpan<FormatParameter<Utf8Char_t>>(fmtParameters, numFmtParameters));
+		FormatStringImpl(writer, StringView(fmtChars, numFmtChars), ConstSpan<FormatParameter<Utf8Char_t>>(fmtParameters, numFmtParameters));
 	}
 }

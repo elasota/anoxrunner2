@@ -4,5 +4,6 @@
   </Configurations>
   <Project Path="corelib/corelib.vcxproj" Id="8bc79362-f8ba-4986-808e-a0004717070b" />
   <Project Path="game/game.vcxproj" Id="0316961b-6e0e-453c-9668-9cadbcd5bfe1" />
+  <Project Path="ryu/ryu.vcxproj" Id="94111af3-0835-42dd-9589-324f23616496" />
   <Project Path="thirdparty/SDL/VisualC/SDL/SDL.vcxproj" Id="81ce8daf-ebb2-4761-8e45-b71abcca8c68" />
 </Solution>

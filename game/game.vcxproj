@@ -95,8 +95,10 @@
   <ItemGroup>
     <ClCompile Include="Assert_Win32.cpp" />
     <ClCompile Include="Boot.cpp" />
+    <ClCompile Include="CommandLine.cpp" />
     <ClCompile Include="ConvUtil_Win32.cpp" />
     <ClCompile Include="FileSystem.cpp" />
+    <ClCompile Include="FileSystem_Win32.cpp" />
     <ClCompile Include="Main_SDL.cpp" />
     <ClCompile Include="Mem_Win32.cpp" />
     <ClCompile Include="PathUtils.cpp" />
@@ -132,6 +134,7 @@
     <ClInclude Include="..\include\rkit\Core\TypeTuple.h" />
     <ClInclude Include="..\include\rkit\Core\UniquePtr.h" />
     <ClInclude Include="..\include\rkit\Core\Vector.h" />
+    <ClInclude Include="CommandLine.h" />
     <ClInclude Include="FileSystem.h" />
     <ClInclude Include="Main.h" />
     <ClInclude Include="PathUtils.h" />

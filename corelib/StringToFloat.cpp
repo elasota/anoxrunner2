@@ -259,7 +259,7 @@ long double decfloat(ErrType &err, TFloatScanState *f, std::pair<bool, int32_t> 
 			dc++;
 			if (c.second != '0')
 			{
-				lnz = dc;
+				lnz = static_cast<int>(dc);
 			}
 			if (j)
 			{
@@ -355,7 +355,7 @@ long double decfloat(ErrType &err, TFloatScanState *f, std::pair<bool, int32_t> 
 	a = 0;
 	z = k;
 	e2 = 0;
-	rp = lrp;
+	rp = static_cast<int>(lrp);
 
 	/* Optimize small to mid-size integers (even in exp. notation) */
 	if (lnz < 9 && lnz <= rp && rp < 18)
@@ -404,13 +404,13 @@ long double decfloat(ErrType &err, TFloatScanState *f, std::pair<bool, int32_t> 
 			uint64_t tmp = ((uint64_t)x[k] << 29) + carry;
 			if (tmp > 1000000000)
 			{
-				carry = tmp / 1000000000;
+				carry = static_cast<uint32_t>(tmp / 1000000000);
 				x[k] = tmp % 1000000000;
 			}
 			else
 			{
 				carry = 0;
-				x[k] = tmp;
+				x[k] = static_cast<uint32_t>(tmp);
 			}
 			if (k == (z - 1 & MASK) && k != a && !x[k]) z = k;
 			if (k == a) break;
@@ -641,7 +641,7 @@ static long double hexfloat(ErrType &err, TFloatScanState *f, int bits, int emin
 	}
 
 	if (bits > 32 + e2 - emin) {
-		bits = 32 + e2 - emin;
+		bits = static_cast<int>(32 + e2 - emin);
 		if (bits < 0) bits = 0;
 	}
 
@@ -655,7 +655,7 @@ static long double hexfloat(ErrType &err, TFloatScanState *f, int bits, int emin
 
 	if (!y) errno = ERANGE;
 
-	return scalbnl(y, e2);
+	return scalbnl(y, static_cast<int>(e2));
 }
 
 template<class TFloatScanState>

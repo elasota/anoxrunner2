@@ -1,4 +1,6 @@
 #include "FileSystem.h"
+
+#include "CommandLine.h"
 #include "PathUtils.h"
 
 #include <rkit/Core/HashTable.h>
@@ -14,12 +16,16 @@ namespace rgame
 	public:
 		rkit::UniquePtr<rkit::IReadStream> OpenFileRead(rkit::ByteStringView path) override;
 
+		void Initialize() override;
+
+		void RegisterDependencies() override;
+
 	private:
 		static bool IsDelimiterChar(uint8_t ch);
 
 		rkit::HashMap<rkit::ByteString, rkit::UniquePtr<IFileSystem>> m_datArchives;
 		rkit::Vector<rkit::UniquePtr<IFileSystem>> m_zipArchives;
-		rkit::UniquePtr<IFileSystem> m_systemFS;
+		rkit::UniquePtr<IBackendFileSystem> m_systemFS;
 	};
 
 	rkit::UniquePtr<rkit::IReadStream> CompositeFileSystem::OpenFileRead(rkit::ByteStringView unnormalizedPath)
@@ -74,6 +80,17 @@ namespace rgame
 		}
 
 		return rkit::UniquePtr<rkit::IReadStream>();
+	}
+
+	void CompositeFileSystem::RegisterDependencies()
+	{
+		CommandLine::Register();
+	}
+
+	void CompositeFileSystem::Initialize()
+	{
+		m_systemFS = IBackendFileSystem::Create();
+		m_systemFS->Initialize();
 	}
 
 	rkit::UniquePtr<IFileSystem> IFileSystem::Create()

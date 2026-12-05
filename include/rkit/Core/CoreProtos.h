@@ -30,6 +30,12 @@ namespace rkit
 	class Span;
 
 	template<class T>
+	struct ISpan;
+
+	template<class T, class TUserdata>
+	class CallbackSpan;
+
+	template<class T>
 	class SpanIterator;
 
 	struct IReadStream;
@@ -49,6 +55,13 @@ namespace rkit
 	typedef BaseString<uint8_t, CharacterEncoding::kByte, kStringDefaultStaticSize> ByteString;
 	typedef BaseStringConstructionBuffer<uint8_t> ByteStringConstructionBuffer;
 
+	typedef BaseStringView<Utf16Char_t, CharacterEncoding::kUTF16> Utf16StringView;
+	typedef BaseString<Utf16Char_t, CharacterEncoding::kUTF16, kStringDefaultStaticSize> Utf16String;
+	typedef BaseStringConstructionBuffer<Utf16Char_t> Utf16StringConstructionBuffer;
+
 	template<class TChar>
 	using FormatParameterList = Span<const FormatParameter<TChar>>;
+
+	template<class T>
+	using ConstSpan = Span<const T>;
 }

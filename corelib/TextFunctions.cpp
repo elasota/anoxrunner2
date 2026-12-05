@@ -185,7 +185,7 @@ namespace rkit { namespace text { namespace priv
 #if RKIT_PLATFORM_ARCH_HAVE_SSE41 != 0
 		return reg;
 #else
-		return _mm_xor_epi32(reg, _mm_set1_epi32(-0x80000000));
+		return _mm_xor_epi32(reg, _mm_set1_epi32(-0x7fffffff-1));
 #endif
 	}
 
@@ -325,7 +325,7 @@ namespace rkit { namespace text { namespace priv
 	static const uint32_t kInvalidCodePoint = kUTF32CodePointMask;
 	static const uint32_t kMaxValidUTFCodePoint = 0x10ffff;
 
-	static const uint16_t kUnicodeAnySurrogateMask = 0xFFFFF800u;
+	static const uint32_t kUnicodeAnySurrogateMask = 0xFFFFF800u;
 	static const uint16_t kUnicodeAnySurrogateExpected = 0xD800u;
 
 	static const uint32_t kUnicodeHighOrLowSurrogateMask = 0xFFFFFC00u;

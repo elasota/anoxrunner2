@@ -1,14 +1,21 @@
 #include "Main.h"
 
 #include <rkit/Core/Span.h>
+#include <rkit/Core/String.h>
+#include <rkit/Core/StringView.h>
 
+#include "CommandLine.h"
 #include "FileSystem.h"
 
 namespace rgame
 {
 	ProgramState BootProgram(rkit::Span<const rkit::StringView> args)
 	{
-		IFileSystem::RegisterWithFactory(IFileSystem::Create);
+		CommandLine::Register();
+
+		CommandLine::GetInstance().Parse(args);
+
+		IFileSystem::Register();
 
 		return ProgramState::Continue;
 	}

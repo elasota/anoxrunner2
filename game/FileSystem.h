@@ -13,4 +13,14 @@ namespace rgame
 
 		static rkit::UniquePtr<IFileSystem> Create();
 	};
+
+	struct IBackendFileSystem
+	{
+		virtual ~IBackendFileSystem() {}
+
+		virtual void Initialize() = 0;
+		virtual rkit::UniquePtr<rkit::IReadStream> OpenFileRead(rkit::ByteStringView path) = 0;
+
+		static rkit::UniquePtr<IBackendFileSystem> Create();
+	};
 }
