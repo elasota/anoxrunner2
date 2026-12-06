@@ -1,6 +1,7 @@
 #include "FileSystem.h"
 
 #include "CommandLine.h"
+#include "Log.h"
 #include "PathUtils.h"
 
 #include <rkit/Core/HashTable.h>
@@ -84,6 +85,7 @@ namespace rgame
 
 	void CompositeFileSystem::RegisterDependencies()
 	{
+		LogManager::Register();
 		CommandLine::Register();
 	}
 

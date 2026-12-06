@@ -3,6 +3,7 @@
 #include "CoreDefs.h"
 
 #include <type_traits>
+#include <exception>
 
 namespace rkit
 {
@@ -15,14 +16,15 @@ namespace rkit
 
 		UniquePtr() = default;
 		UniquePtr(const UniquePtr &) = delete;
-		UniquePtr(UniquePtr &&other);
+		UniquePtr(UniquePtr &&other) noexcept;
+		UniquePtr(std::nullptr_t);
 		explicit UniquePtr(T *obj, void *mem);
 
 		UniquePtr &operator=(const UniquePtr &) = delete;
-		UniquePtr &operator=(UniquePtr<T> &&other);
+		UniquePtr &operator=(UniquePtr<T> &&other) noexcept;
 
 		template<class TOther, typename = std::enable_if_t<std::is_convertible_v<TOther *, T *>>>
-		UniquePtr &operator=(UniquePtr<TOther> &&other);
+		UniquePtr &operator=(UniquePtr<TOther> &&other) noexcept;
 
 		template<class TOther, typename = std::enable_if_t<std::is_convertible_v<T *, TOther *>>>
 		operator UniquePtr<TOther>();
@@ -45,12 +47,19 @@ namespace rkit
 namespace rkit
 {
 	template<class T>
-	UniquePtr<T>::UniquePtr(UniquePtr &&other)
+	UniquePtr<T>::UniquePtr(UniquePtr &&other) noexcept
 		: m_obj(other.m_obj)
 		, m_mem(other.m_mem)
 	{
 		other.m_obj = nullptr;
 		other.m_mem = nullptr;
+	}
+
+	template<class T>
+	UniquePtr<T>::UniquePtr(std::nullptr_t)
+		: m_obj(nullptr)
+		, m_mem(nullptr)
+	{
 	}
 
 	template<class T>
@@ -62,7 +71,7 @@ namespace rkit
 
 
 	template<class T>
-	UniquePtr<T> &UniquePtr<T>::operator=(UniquePtr &&other)
+	UniquePtr<T> &UniquePtr<T>::operator=(UniquePtr &&other) noexcept
 	{
 		T *obj = m_obj;
 		void *mem = m_mem;
@@ -84,7 +93,7 @@ namespace rkit
 
 	template<class T>
 	template<class TOther, typename>
-	UniquePtr<T> &UniquePtr<T>::operator=(UniquePtr<TOther> &&other)
+	UniquePtr<T> &UniquePtr<T>::operator=(UniquePtr<TOther> &&other) noexcept
 	{
 		T *obj = m_obj;
 		void *mem = m_mem;

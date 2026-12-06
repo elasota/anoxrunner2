@@ -51,6 +51,9 @@
     <ClCompile Include="CommandLine.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Log.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="FileSystem.h">
@@ -153,6 +156,30 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="CommandLine.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\FormatProtos.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Formatter.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Platform.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\QuickSort.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\SmoothSort.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Stream.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Timestamp.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Log.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

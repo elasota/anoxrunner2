@@ -5,6 +5,7 @@
 #include <rkit/Core/HashTable.h>
 #include <rkit/Core/Optional.h>
 #include <rkit/Core/QuickSort.h>
+#include <rkit/Core/Stream.h>
 #include <rkit/Core/String.h>
 #include <rkit/Core/StringView.h>
 #include <rkit/Core/Vector.h>
@@ -29,11 +30,32 @@ namespace rgame
 		rkit::ByteString m_normalizedName;
 	};
 
+	class File_Win32 final : public rkit::ISeekableReadWriteStream
+	{
+	public:
+		~File_Win32();
+
+		bool Open(const wchar_t *path, DWORD access, DWORD shareMode, DWORD creationDisposition);
+
+		rkit::Optional<size_t> ReadPartial(void *data, size_t count) override;
+		rkit::Optional<size_t> WritePartial(const void *data, size_t count) override;
+		bool Flush() override;
+		bool SeekStart(rkit::FilePos_t pos) override;
+		bool SeekCurrent(rkit::FileOffset_t pos) override;
+		bool SeekEnd(rkit::FileOffset_t pos) override;
+		rkit::Optional<rkit::FilePos_t> Tell() const override;
+		rkit::Optional<rkit::FilePos_t> GetSize() const override;
+		bool Truncate(rkit::FilePos_t size) override;
+
+	private:
+		HANDLE m_handle = INVALID_HANDLE_VALUE;
+	};
+
 	class Directory_Win32
 	{
 	public:
-		void AddFile(rkit::String unicodeName);
-		void AddDirectory(rkit::String unicodeName, rkit::UniquePtr<Directory_Win32> directory);
+		void AddFile(NormalizedName normalizedName);
+		void AddDirectory(NormalizedName normalizedName, rkit::UniquePtr<Directory_Win32> directory);
 		void BuildLookup();
 
 	private:
@@ -89,13 +111,21 @@ namespace rgame
 		void Initialize() override;
 
 		rkit::UniquePtr<rkit::IReadStream> OpenFileRead(rkit::ByteStringView path) override;
+		rkit::UniquePtr<rkit::IReadStream> OpenArchive(rkit::ByteStringView path) override;
+		rkit::CallbackSpan<rkit::ByteStringView, const void *> GetArchives() const override;
 
 	private:
+		static rkit::UniquePtr<rkit::IReadStream> OpenFileReadAbs(rkit::StringView fullPath);
+
+		static rkit::ByteStringView GetRootArchiveCB(void const *const &key, size_t index);
+
 		void RecursiveScanDirectory(rkit::String path, DirScan_Win32 &dirScan, Directory_Win32 &dir, bool isRoot);
 
-		rkit::Utf16String m_baseDirectoryPath;
+		rkit::String m_baseDirectoryPath;
 
 		rkit::UniquePtr<Directory_Win32> m_rootDirectory;
+
+		rkit::HashMap<rkit::ByteStringView, size_t> m_rootArchiveLookup;
 		rkit::Vector<NormalizedName> m_rootArchives;
 	};
 }
@@ -140,18 +170,188 @@ namespace rgame
 		return m_unicodeName <=> other.m_unicodeName;
 	}
 
-	void Directory_Win32::AddFile(rkit::String unicodeName)
+	bool File_Win32::Open(const wchar_t *path, DWORD access, DWORD shareMode, DWORD creationDisposition)
+	{
+		m_handle = ::CreateFileW(path, access, shareMode, nullptr, creationDisposition, FILE_ATTRIBUTE_NORMAL, nullptr);
+		return m_handle != INVALID_HANDLE_VALUE;
+	}
+
+	rkit::Optional<size_t> File_Win32::ReadPartial(void *data, size_t count)
+	{
+		if (m_handle == INVALID_HANDLE_VALUE)
+			return rkit::Optional<size_t>();
+
+		size_t amountRead = 0;
+		while (count > 0)
+		{
+			DWORD amountToReadThisChunk = std::numeric_limits<DWORD>::max();
+			if (amountToReadThisChunk > count)
+				amountToReadThisChunk = static_cast<DWORD>(count);
+
+			DWORD amountReadThisChunk = 0;
+			if (!::ReadFile(m_handle, data, amountToReadThisChunk, &amountReadThisChunk, nullptr))
+				return rkit::Optional<size_t>();
+
+			amountRead += amountReadThisChunk;
+			count -= amountReadThisChunk;
+			data = static_cast<uint8_t *>(data) + amountReadThisChunk;
+
+			if (amountReadThisChunk != amountToReadThisChunk)
+				break;
+		}
+
+		return amountRead;
+	}
+
+	rkit::Optional<size_t> File_Win32::WritePartial(const void *data, size_t count)
+	{
+		if (m_handle == INVALID_HANDLE_VALUE)
+			return rkit::Optional<size_t>();
+
+		size_t amountWritten = 0;
+		while (count > 0)
+		{
+			DWORD amountToWriteThisChunk = std::numeric_limits<DWORD>::max();
+			if (amountToWriteThisChunk > count)
+				amountToWriteThisChunk = static_cast<DWORD>(count);
+
+			DWORD amountWrittenThisChunk = 0;
+			if (!::WriteFile(m_handle, data, amountToWriteThisChunk, &amountWrittenThisChunk, nullptr))
+				return rkit::Optional<size_t>();
+
+			amountWritten += amountWrittenThisChunk;
+			count -= amountWrittenThisChunk;
+			data = static_cast<const uint8_t *>(data) + amountWrittenThisChunk;
+
+			if (amountWrittenThisChunk != amountToWriteThisChunk)
+				break;
+		}
+
+		return amountWritten;
+	}
+
+	bool File_Win32::Flush()
+	{
+		if (m_handle == INVALID_HANDLE_VALUE)
+			return false;
+
+		return !!::FlushFileBuffers(m_handle);
+	}
+
+	bool File_Win32::SeekStart(rkit::FilePos_t pos)
+	{
+		if (m_handle == INVALID_HANDLE_VALUE)
+			return false;
+
+		LARGE_INTEGER posLI = {};
+		posLI.QuadPart = pos;
+
+		return !!::SetFilePointerEx(m_handle, posLI, nullptr, FILE_BEGIN);
+	}
+
+	bool File_Win32::SeekCurrent(rkit::FileOffset_t pos)
+	{
+		if (m_handle == INVALID_HANDLE_VALUE)
+			return false;
+
+		LARGE_INTEGER posLI = {};
+		posLI.QuadPart = pos;
+
+		return !!::SetFilePointerEx(m_handle, posLI, nullptr, FILE_CURRENT);
+	}
+
+	bool File_Win32::SeekEnd(rkit::FileOffset_t pos)
+	{
+		if (m_handle == INVALID_HANDLE_VALUE)
+			return false;
+
+		LARGE_INTEGER posLI = {};
+		posLI.QuadPart = pos;
+
+		return !!::SetFilePointerEx(m_handle, posLI, nullptr, FILE_END);
+	}
+
+	rkit::Optional<rkit::FilePos_t> File_Win32::Tell() const
+	{
+		if (m_handle == INVALID_HANDLE_VALUE)
+			return rkit::Optional<rkit::FilePos_t>();
+
+		LARGE_INTEGER moveDistLI = {};
+		LARGE_INTEGER newFilePointer = {};
+
+		if (!::SetFilePointerEx(m_handle, moveDistLI, &newFilePointer, FILE_CURRENT))
+			return rkit::Optional<rkit::FilePos_t>();
+
+		return static_cast<rkit::FilePos_t>(newFilePointer.QuadPart);
+	}
+
+	rkit::Optional<rkit::FilePos_t> File_Win32::GetSize() const
+	{
+		if (m_handle == INVALID_HANDLE_VALUE)
+			return rkit::Optional<rkit::FilePos_t>();
+
+		LARGE_INTEGER fileSizeLI = {};
+		if (!::GetFileSizeEx(m_handle, &fileSizeLI))
+			return rkit::Optional<rkit::FilePos_t>();
+
+		return static_cast<rkit::FilePos_t>(fileSizeLI.QuadPart);
+	}
+
+	bool File_Win32::Truncate(rkit::FilePos_t size)
+	{
+		LARGE_INTEGER sizeLI = {};
+
+		if (!::GetFileSizeEx(m_handle, &sizeLI))
+			return false;
+
+		if (size == static_cast<uint64_t>(sizeLI.QuadPart))
+			return true;
+
+		if (size < static_cast<uint64_t>(sizeLI.QuadPart))
+			return false;
+
+		LARGE_INTEGER oldPointerLI = {};
+		LARGE_INTEGER moveDistLI = {};
+		if (!::SetFilePointerEx(m_handle, moveDistLI, &oldPointerLI, FILE_CURRENT))
+			return false;
+
+		if (static_cast<uint64_t>(oldPointerLI.QuadPart) != size)
+		{
+			moveDistLI.QuadPart = size;
+			if (!::SetFilePointerEx(m_handle, moveDistLI, nullptr, FILE_BEGIN))
+				return false;
+		}
+
+		if (!::SetEndOfFile(m_handle))
+			return false;
+
+		if (static_cast<uint64_t>(oldPointerLI.QuadPart) != size)
+		{
+			if (!::SetFilePointerEx(m_handle, oldPointerLI, nullptr, FILE_BEGIN))
+				return false;
+		}
+
+		return true;
+	}
+
+	File_Win32::~File_Win32()
+	{
+		if (m_handle != INVALID_HANDLE_VALUE)
+			::CloseHandle(m_handle);
+	}
+
+	void Directory_Win32::AddFile(NormalizedName normalizedName)
 	{
 		FileInfo fileInfo;
-		fileInfo.m_name = NormalizedName(std::move(unicodeName));
+		fileInfo.m_name = std::move(normalizedName);
 
 		m_files.Append(std::move(fileInfo));
 	}
 
-	void Directory_Win32::AddDirectory(rkit::String unicodeName, rkit::UniquePtr<Directory_Win32> directory)
+	void Directory_Win32::AddDirectory(NormalizedName normalizedName, rkit::UniquePtr<Directory_Win32> directory)
 	{
 		DirectoryInfo dirInfo;
-		dirInfo.m_name = NormalizedName(std::move(unicodeName));
+		dirInfo.m_name = std::move(normalizedName);
 		dirInfo.m_directory = std::move(directory);
 
 		m_directories.Append(std::move(dirInfo));
@@ -264,11 +464,48 @@ namespace rgame
 
 			RecursiveScanDirectory(std::move(gameDir), rootScan, *m_rootDirectory, true);
 		}
+
+		for (size_t i = 0; i < m_rootArchives.Count(); i++)
+			m_rootArchiveLookup.Set(m_rootArchives[i].GetNormalizedName(), i);
 	}
 
 	rkit::UniquePtr<rkit::IReadStream> FileSystem_Win32::OpenFileRead(rkit::ByteStringView path)
 	{
 		return rkit::UniquePtr<rkit::IReadStream>();
+	}
+
+	rkit::UniquePtr<rkit::IReadStream> FileSystem_Win32::OpenArchive(rkit::ByteStringView path)
+	{
+		const rkit::HashMap<rkit::ByteStringView, size_t>::ConstIterator_t it = this->m_rootArchiveLookup.Find(path);
+
+		if (it == m_rootArchiveLookup.end())
+			return nullptr;
+
+		return OpenFileReadAbs(m_baseDirectoryPath + rkit::StringView(u8"\\") + m_rootArchives[it.Value()].GetUnicodeName());
+	}
+
+	rkit::UniquePtr<rkit::IReadStream> FileSystem_Win32::OpenFileReadAbs(rkit::StringView fullPath)
+	{
+		rkit::Utf16String name16;
+		if (!name16.ConvertFrom(fullPath))
+			return nullptr;
+
+		rkit::UniquePtr<File_Win32> winFile = rkit::New<File_Win32>();
+
+		if (!winFile->Open(reinterpret_cast<const wchar_t *>(name16.CStr()), GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING))
+			return nullptr;
+
+		return winFile;
+	}
+
+	rkit::CallbackSpan<rkit::ByteStringView, const void *> FileSystem_Win32::GetArchives() const
+	{
+		return rkit::CallbackSpan<rkit::ByteStringView, const void *>(GetRootArchiveCB, this, m_rootArchives.Count());
+	}
+
+	rkit::ByteStringView FileSystem_Win32::GetRootArchiveCB(void const *const &key, size_t index)
+	{
+		return static_cast<const FileSystem_Win32 *>(key)->m_rootArchives[index].GetNormalizedName();
 	}
 
 	void FileSystem_Win32::RecursiveScanDirectory(rkit::String path, DirScan_Win32 &dirScan, Directory_Win32 &dir, bool isRoot)
@@ -287,20 +524,20 @@ namespace rgame
 				subDirectoryNames.Append(dirScanItem.m_fileName);
 			else
 			{
+				NormalizedName normalizedName(dirScanItem.m_fileName);
+
 				if (isRoot)
 				{
-					const NormalizedName normalizedName(dirScanItem.m_fileName);
-
 					const rkit::ByteString nameBStr = normalizedName.GetNormalizedName();
 
 					if (nameBStr.EndsWith(rkit::StringView(u8".zip").RemoveEncoding())
 						|| nameBStr.EndsWith(rkit::StringView(u8".dat").RemoveEncoding()))
 						this->m_rootArchives.Append(std::move(normalizedName));
 					else
-						dir.AddFile(dirScanItem.m_fileName);
+						dir.AddFile(std::move(normalizedName));
 				}
 				else
-					dir.AddFile(dirScanItem.m_fileName);
+					dir.AddFile(std::move(normalizedName));
 			}
 		}
 
@@ -314,7 +551,7 @@ namespace rgame
 
 			RecursiveScanDirectory(std::move(subDirFullPath), subDirScan, *subDir, false);
 
-			dir.AddDirectory(subDirName, std::move(subDir));
+			dir.AddDirectory(NormalizedName(subDirName), std::move(subDir));
 		}
 
 		dir.BuildLookup();

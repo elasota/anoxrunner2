@@ -20,6 +20,8 @@ namespace rgame
 
 		virtual void Initialize() = 0;
 		virtual rkit::UniquePtr<rkit::IReadStream> OpenFileRead(rkit::ByteStringView path) = 0;
+		virtual rkit::UniquePtr<rkit::IReadStream> OpenArchive(rkit::ByteStringView path) = 0;
+		virtual rkit::CallbackSpan<rkit::ByteStringView, const void *> GetArchives() const = 0;
 
 		static rkit::UniquePtr<IBackendFileSystem> Create();
 	};

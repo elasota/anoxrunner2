@@ -4,6 +4,7 @@
 #include <rkit/Core/String.h>
 #include <rkit/Core/StringView.h>
 
+#include "Log.h"
 #include "CommandLine.h"
 #include "FileSystem.h"
 
@@ -14,6 +15,10 @@ namespace rgame
 		CommandLine::Register();
 
 		CommandLine::GetInstance().Parse(args);
+
+		LogManager::Register();
+
+		LogInfo(u8"Starting up");
 
 		IFileSystem::Register();
 

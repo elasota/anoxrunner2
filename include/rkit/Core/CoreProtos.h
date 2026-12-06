@@ -7,6 +7,8 @@
 namespace rkit
 {
 	enum class CharacterEncoding : uint8_t;
+	typedef uint64_t FilePos_t;
+	typedef int64_t FileOffset_t;
 
 	template<class T>
 	class Optional;
@@ -39,6 +41,9 @@ namespace rkit
 	class SpanIterator;
 
 	struct IReadStream;
+
+	template<class TChar>
+	struct IFormatStringWriter;
 }
 
 #include "CharacterEncoding.h"

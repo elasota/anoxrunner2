@@ -99,6 +99,7 @@
     <ClCompile Include="ConvUtil_Win32.cpp" />
     <ClCompile Include="FileSystem.cpp" />
     <ClCompile Include="FileSystem_Win32.cpp" />
+    <ClCompile Include="Log.cpp" />
     <ClCompile Include="Main_SDL.cpp" />
     <ClCompile Include="Mem_Win32.cpp" />
     <ClCompile Include="PathUtils.cpp" />
@@ -114,6 +115,8 @@
     <ClInclude Include="..\include\rkit\Core\CoreLib.h" />
     <ClInclude Include="..\include\rkit\Core\CoreProtos.h" />
     <ClInclude Include="..\include\rkit\Core\Format.h" />
+    <ClInclude Include="..\include\rkit\Core\FormatProtos.h" />
+    <ClInclude Include="..\include\rkit\Core\Formatter.h" />
     <ClInclude Include="..\include\rkit\Core\Hasher.h" />
     <ClInclude Include="..\include\rkit\Core\HashTable.h" />
     <ClInclude Include="..\include\rkit\Core\HashValue.h" />
@@ -123,12 +126,17 @@
     <ClInclude Include="..\include\rkit\Core\Opaque.h" />
     <ClInclude Include="..\include\rkit\Core\OpaquePairing.h" />
     <ClInclude Include="..\include\rkit\Core\Optional.h" />
+    <ClInclude Include="..\include\rkit\Core\Platform.h" />
+    <ClInclude Include="..\include\rkit\Core\QuickSort.h" />
     <ClInclude Include="..\include\rkit\Core\RKitAssert.h" />
+    <ClInclude Include="..\include\rkit\Core\SmoothSort.h" />
     <ClInclude Include="..\include\rkit\Core\Span.h" />
     <ClInclude Include="..\include\rkit\Core\StaticArray.h" />
+    <ClInclude Include="..\include\rkit\Core\Stream.h" />
     <ClInclude Include="..\include\rkit\Core\String.h" />
     <ClInclude Include="..\include\rkit\Core\StringUtil.h" />
     <ClInclude Include="..\include\rkit\Core\StringView.h" />
+    <ClInclude Include="..\include\rkit\Core\Timestamp.h" />
     <ClInclude Include="..\include\rkit\Core\TypeList.h" />
     <ClInclude Include="..\include\rkit\Core\TypeTraits.h" />
     <ClInclude Include="..\include\rkit\Core\TypeTuple.h" />
@@ -136,6 +144,7 @@
     <ClInclude Include="..\include\rkit\Core\Vector.h" />
     <ClInclude Include="CommandLine.h" />
     <ClInclude Include="FileSystem.h" />
+    <ClInclude Include="Log.h" />
     <ClInclude Include="Main.h" />
     <ClInclude Include="PathUtils.h" />
     <ClInclude Include="SingletonManager.h" />
