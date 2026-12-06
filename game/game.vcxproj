@@ -101,6 +101,7 @@
     <ClCompile Include="FileSystem_Win32.cpp" />
     <ClCompile Include="Log.cpp" />
     <ClCompile Include="Main_SDL.cpp" />
+    <ClCompile Include="Mem.cpp" />
     <ClCompile Include="Mem_Win32.cpp" />
     <ClCompile Include="PathUtils.cpp" />
     <ClCompile Include="SingletonManager.cpp" />
@@ -114,6 +115,7 @@
     <ClInclude Include="..\include\rkit\Core\CoreDefs.h" />
     <ClInclude Include="..\include\rkit\Core\CoreLib.h" />
     <ClInclude Include="..\include\rkit\Core\CoreProtos.h" />
+    <ClInclude Include="..\include\rkit\Core\Event.h" />
     <ClInclude Include="..\include\rkit\Core\Format.h" />
     <ClInclude Include="..\include\rkit\Core\FormatProtos.h" />
     <ClInclude Include="..\include\rkit\Core\Formatter.h" />
@@ -121,6 +123,8 @@
     <ClInclude Include="..\include\rkit\Core\HashTable.h" />
     <ClInclude Include="..\include\rkit\Core\HashValue.h" />
     <ClInclude Include="..\include\rkit\Core\Memory.h" />
+    <ClInclude Include="..\include\rkit\Core\Mutex.h" />
+    <ClInclude Include="..\include\rkit\Core\MutexLock.h" />
     <ClInclude Include="..\include\rkit\Core\NewDelete.h" />
     <ClInclude Include="..\include\rkit\Core\NoCopy.h" />
     <ClInclude Include="..\include\rkit\Core\Opaque.h" />

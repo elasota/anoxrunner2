@@ -160,6 +160,8 @@
     <ClCompile Include="Format.cpp" />
     <ClCompile Include="MathFunctions.cpp" />
     <ClCompile Include="MiscFunctions.cpp" />
+    <ClCompile Include="MutexProtectedStream.cpp" />
+    <ClCompile Include="Mutex_Win32.cpp" />
     <ClCompile Include="StringToFloat.cpp" />
     <ClCompile Include="StringToInt.cpp" />
     <ClCompile Include="TextFunctions.cpp" />
@@ -168,6 +170,9 @@
     <ProjectReference Include="..\ryu\ryu.vcxproj">
       <Project>{94111af3-0835-42dd-9589-324f23616496}</Project>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="MutexProtectedStream.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

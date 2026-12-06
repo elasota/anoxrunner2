@@ -78,20 +78,21 @@ namespace rkit
 
 	struct IMutexProtectedReadStream : public virtual IMutexProtectedStream
 	{
-		virtual RKIT_NODISCARD UniquePtr<ISeekableReadStream> CreateReadStream() = 0;
-		virtual RKIT_NODISCARD bool ReadPartial(FilePos_t startPos, void *data, size_t count, size_t &outCountRead) = 0;
+		virtual RKIT_NODISCARD CBUniquePtr<ISeekableReadStream> CreateReadStream() = 0;
+		virtual RKIT_NODISCARD Optional<size_t> ReadPartial(FilePos_t startPos, void *data, size_t count) = 0;
 	};
 
 	struct IMutexProtectedWriteStream : public virtual IMutexProtectedStream
 	{
-		virtual RKIT_NODISCARD UniquePtr<ISeekableWriteStream> CreateWriteStream() = 0;
-		virtual RKIT_NODISCARD bool WritePartial(FilePos_t startPos, const void *data, size_t count, size_t &outCountWritten) = 0;
+		virtual RKIT_NODISCARD CBUniquePtr<ISeekableWriteStream> CreateWriteStream() = 0;
+		virtual RKIT_NODISCARD Optional<size_t> WritePartial(FilePos_t startPos, const void *data, size_t count) = 0;
 		virtual RKIT_NODISCARD bool Flush() = 0;
+		virtual RKIT_NODISCARD bool Truncate(FilePos_t newSize) = 0;
 	};
 
 	struct IMutexProtectedReadWriteStream : public virtual IMutexProtectedReadStream, public virtual IMutexProtectedWriteStream
 	{
-		virtual RKIT_NODISCARD UniquePtr<ISeekableReadWriteStream> CreateReadWriteStream() = 0;
+		virtual RKIT_NODISCARD CBUniquePtr<ISeekableReadWriteStream> CreateReadWriteStream() = 0;
 	};
 }
 

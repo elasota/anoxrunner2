@@ -9,7 +9,7 @@ namespace rgame
 	class LogFileWriter final : public LogWriter
 	{
 	public:
-		LogFileWriter(FILE *f, bool closeOnDestroy);
+		LogFileWriter(FILE *f, bool closeOnDestroy, bool noFlush);
 		~LogFileWriter();
 
 		void WriteChars(const rkit::Span<const rkit::Utf8Char_t> &chars) override;
@@ -18,6 +18,7 @@ namespace rgame
 	private:
 		FILE *m_f = nullptr;
 		bool m_closeOnDestroy = false;
+		bool m_noFlush = false;
 	};
 
 	class LogMulticaster final : public LogWriter
@@ -50,9 +51,10 @@ namespace rgame
 
 namespace rgame
 {
-	LogFileWriter::LogFileWriter(FILE *f, bool closeOnDestroy)
+	LogFileWriter::LogFileWriter(FILE *f, bool closeOnDestroy, bool noFlush)
 		: m_f(f)
 		, m_closeOnDestroy(closeOnDestroy)
+		, m_noFlush(noFlush)
 	{
 	}
 
@@ -69,7 +71,8 @@ namespace rgame
 
 	void LogFileWriter::Flush()
 	{
-		fflush(m_f);
+		if (!m_noFlush)
+			fflush(m_f);
 	}
 
 	void LogMulticaster::AddOutput(rkit::UniquePtr<LogWriter> output)
@@ -126,8 +129,8 @@ namespace rgame
 		Impl().m_error = rkit::New<LogMulticaster>();
 		Impl().m_info = rkit::New<LogMulticaster>();
 
-		Impl().m_error->AddOutput(rkit::New<LogFileWriter>(stderr, false));
-		Impl().m_info->AddOutput(rkit::New<LogFileWriter>(stdout, false));
+		Impl().m_error->AddOutput(rkit::New<LogFileWriter>(stderr, false, true));
+		Impl().m_info->AddOutput(rkit::New<LogFileWriter>(stdout, false, true));
 	}
 
 	LogWriter &LogManager::GetErrorWriter()

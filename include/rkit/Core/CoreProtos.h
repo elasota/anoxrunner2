@@ -13,8 +13,16 @@ namespace rkit
 	template<class T>
 	class Optional;
 
-	template<class T>
+	class CallbackDeleter;
+	class DefaultDeleter;
+	class DefaultMemAllocator;
+	struct ICallbackMemAllocator;
+
+	template<class T, class TDeleter = DefaultDeleter>
 	class UniquePtr;
+
+	template<class T>
+	using CBUniquePtr = UniquePtr<T, CallbackDeleter>;
 
 	template<class TChars, CharacterEncoding TEncoding>
 	class BaseStringView;
@@ -40,10 +48,22 @@ namespace rkit
 	template<class T>
 	class SpanIterator;
 
+	struct IBaseStream;
+	struct ISeekableStream;
 	struct IReadStream;
+	struct IWriteStream;
+	struct IReadWriteStream;
+	struct ISeekableReadStream;
+	struct ISeekableWriteStream;
+	struct ISeekableReadWriteStream;
+	struct IMutexProtectedReadStream;
+	struct IMutexProtectedWriteStream;
+	struct IMutexProtectedReadWriteStream;
 
 	template<class TChar>
 	struct IFormatStringWriter;
+
+	struct IMutex;
 }
 
 #include "CharacterEncoding.h"

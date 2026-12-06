@@ -1,4 +1,5 @@
 #include <rkit/Core/Memory.h>
+#include <rkit/Core/Memory.inl>
 
 #include <rkit/Win32/IncludeWindows.h>
 

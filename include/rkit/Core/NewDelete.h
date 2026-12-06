@@ -98,6 +98,9 @@ namespace rkit
 {
 	template<class TType, class... TArgs>
 	RKIT_NODISCARD UniquePtr<TType> New(TArgs&& ...args);
+
+	template<class TType, class TDeleter, class TAlloc, class... TArgs>
+	RKIT_NODISCARD UniquePtr<TType, TDeleter> NewWithAlloc(TAlloc &alloc, TArgs&& ...args);
 }
 
 #include "UniquePtr.h"
@@ -109,12 +112,14 @@ T *rkit::OpaqueConstructor::Construct(void *mem, TArgs&& ...args)
 	return new (mem) T(std::forward<TArgs>(args)...);
 }
 
-template<class TType, class... TArgs>
-inline rkit::UniquePtr<TType> rkit::New(TArgs&& ...args)
+template<class TType, class TDeleter, class TAlloc, class... TArgs>
+inline rkit::UniquePtr<TType, TDeleter> rkit::NewWithAlloc(TAlloc &alloc, TArgs&& ...args)
 {
-	void *mem = AllocateMemory(priv::NewSizeAlignResolver<TType>::GetSize());
-	if (!mem)
-		OutOfMemory();
+	using MemPtr_t = typename TDeleter::MemPtr_t;
+
+	MemPtr_t mem = alloc.AllocateMemory(priv::NewSizeAlignResolver<TType>::GetSize());
+	if (!TDeleter::IsPtrValid(mem))
+		alloc.OutOfMemory();
 
 	typedef TType *(*CtorFunction_t)(void *mem, TArgs&& ...args);
 
@@ -125,15 +130,22 @@ inline rkit::UniquePtr<TType> rkit::New(TArgs&& ...args)
 	try
 	{
 #endif
-		obj = ctor(mem, std::forward<TArgs>(args)...);
+		obj = ctor(TDeleter::GetMem(mem), std::forward<TArgs>(args)...);
 #if !!RKIT_EXCEPTIONS
 	}
 	catch (...)
 	{
-		ReleaseMemory(mem);
+		TDeleter::DisposePtr(mem);
 		throw;
 	}
 #endif
 
-	return UniquePtr<TType>(obj, mem);
+	return UniquePtr<TType, TDeleter>(obj, std::move(mem));
+}
+
+template<class TType, class... TArgs>
+inline rkit::UniquePtr<TType> rkit::New(TArgs&& ...args)
+{
+	DefaultMemAllocator alloc;
+	return NewWithAlloc<TType, DefaultDeleter, DefaultMemAllocator, TArgs...>(alloc, std::forward<TArgs>(args)...);
 }

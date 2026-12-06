@@ -1,6 +1,7 @@
 #pragma once
 
 #include <rkit/Core/CoreDefs.h>
+#include <rkit/Core/CoreProtos.h>
 #include <rkit/Core/CharacterEncoding.h>
 #include <rkit/Core/HashValue.h>
 
@@ -14,29 +15,22 @@
 #	define RKIT_CORELIB_API
 #endif
 
-namespace rkit
-{
-	template<class T>
-	class UniquePtr;
-
-	struct ICoroThread;
-	struct IMallocDriver;
-
-#ifndef NDEBUG
-	struct IAssertDriver;
-#endif
-
-	template<class TChar>
-	struct IFormatStringWriter;
-
-	template<class TChar>
-	struct FormatParameter;
-}
-
 namespace rkit::math
 {
 	float RKIT_CORELIB_API SoftwareSqrtf(float f);
 	double RKIT_CORELIB_API SoftwareSqrt(double f);
+}
+
+namespace rkit
+{
+	CBUniquePtr<IMutex> RKIT_CORELIB_API CreateMutex(ICallbackMemAllocator &memAlloc);
+}
+
+namespace rkit::io
+{
+	CBUniquePtr<IMutexProtectedReadStream> RKIT_CORELIB_API CreateMutexProtectedReadStream(ICallbackMemAllocator &memAlloc, CBUniquePtr<ISeekableReadStream> stream);
+	CBUniquePtr<IMutexProtectedWriteStream> RKIT_CORELIB_API CreateMutexProtectedWriteStream(ICallbackMemAllocator &memAlloc, CBUniquePtr<ISeekableReadWriteStream> stream);
+	CBUniquePtr<IMutexProtectedReadWriteStream> RKIT_CORELIB_API CreateMutexProtectedReadWriteStream(ICallbackMemAllocator &memAlloc, CBUniquePtr<ISeekableReadWriteStream> stream);
 }
 
 namespace rkit::text::formatters

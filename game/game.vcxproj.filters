@@ -54,6 +54,9 @@
     <ClCompile Include="Log.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Mem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="FileSystem.h">
@@ -181,6 +184,15 @@
     </ClInclude>
     <ClInclude Include="Log.h">
       <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Event.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Mutex.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\MutexLock.h">
+      <Filter>Header Files\rkit\Core</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
