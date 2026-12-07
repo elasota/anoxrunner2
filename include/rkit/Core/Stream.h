@@ -14,7 +14,7 @@ namespace rkit
 	{
 		virtual ~IReadStream() {}
 
-		virtual RKIT_NODISCARD Optional<size_t> ReadPartial(void *data, size_t count) = 0;
+		RKIT_NODISCARD virtual Optional<size_t> ReadPartial(void *data, size_t count) = 0;
 		RKIT_NODISCARD bool ReadAll(void *data, size_t count);
 
 		template<class T>
@@ -28,7 +28,7 @@ namespace rkit
 	{
 		virtual ~IWriteStream() {}
 
-		virtual RKIT_NODISCARD Optional<size_t> WritePartial(const void *data, size_t count) = 0;
+		RKIT_NODISCARD virtual Optional<size_t> WritePartial(const void *data, size_t count) = 0;
 		RKIT_NODISCARD bool WriteAll(const void *data, size_t count);
 
 		template<class T>
@@ -44,12 +44,12 @@ namespace rkit
 	{
 		virtual ~ISeekableStream() {}
 
-		virtual RKIT_NODISCARD bool SeekStart(FilePos_t pos) = 0;
-		virtual RKIT_NODISCARD bool SeekCurrent(FileOffset_t pos) = 0;
-		virtual RKIT_NODISCARD bool SeekEnd(FileOffset_t pos) = 0;
+		RKIT_NODISCARD virtual bool SeekStart(FilePos_t pos) = 0;
+		RKIT_NODISCARD virtual bool SeekCurrent(FileOffset_t pos) = 0;
+		RKIT_NODISCARD virtual bool SeekEnd(FileOffset_t pos) = 0;
 
-		virtual RKIT_NODISCARD Optional<FilePos_t> Tell() const = 0;
-		virtual RKIT_NODISCARD Optional<FilePos_t> GetSize() const = 0;
+		RKIT_NODISCARD virtual Optional<FilePos_t> Tell() const = 0;
+		RKIT_NODISCARD virtual Optional<FilePos_t> GetSize() const = 0;
 	};
 
 	struct IReadWriteStream : public virtual IReadStream, public virtual IWriteStream
@@ -62,7 +62,7 @@ namespace rkit
 
 	struct ISeekableWriteStream : public virtual IWriteStream, public virtual ISeekableStream
 	{
-		virtual RKIT_NODISCARD bool Truncate(FilePos_t size) = 0;
+		RKIT_NODISCARD virtual bool Truncate(FilePos_t size) = 0;
 	};
 
 	struct ISeekableReadWriteStream : public virtual ISeekableReadStream, public virtual ISeekableWriteStream, public virtual IReadWriteStream
@@ -78,21 +78,21 @@ namespace rkit
 
 	struct IMutexProtectedReadStream : public virtual IMutexProtectedStream
 	{
-		virtual RKIT_NODISCARD CBUniquePtr<ISeekableReadStream> CreateReadStream() = 0;
-		virtual RKIT_NODISCARD Optional<size_t> ReadPartial(FilePos_t startPos, void *data, size_t count) = 0;
+		RKIT_NODISCARD virtual CBUniquePtr<ISeekableReadStream> CreateReadStream() = 0;
+		RKIT_NODISCARD virtual Optional<size_t> ReadPartial(FilePos_t startPos, void *data, size_t count) = 0;
 	};
 
 	struct IMutexProtectedWriteStream : public virtual IMutexProtectedStream
 	{
-		virtual RKIT_NODISCARD CBUniquePtr<ISeekableWriteStream> CreateWriteStream() = 0;
-		virtual RKIT_NODISCARD Optional<size_t> WritePartial(FilePos_t startPos, const void *data, size_t count) = 0;
-		virtual RKIT_NODISCARD bool Flush() = 0;
-		virtual RKIT_NODISCARD bool Truncate(FilePos_t newSize) = 0;
+		RKIT_NODISCARD virtual CBUniquePtr<ISeekableWriteStream> CreateWriteStream() = 0;
+		RKIT_NODISCARD virtual Optional<size_t> WritePartial(FilePos_t startPos, const void *data, size_t count) = 0;
+		RKIT_NODISCARD virtual bool Flush() = 0;
+		RKIT_NODISCARD virtual bool Truncate(FilePos_t newSize) = 0;
 	};
 
 	struct IMutexProtectedReadWriteStream : public virtual IMutexProtectedReadStream, public virtual IMutexProtectedWriteStream
 	{
-		virtual RKIT_NODISCARD CBUniquePtr<ISeekableReadWriteStream> CreateReadWriteStream() = 0;
+		RKIT_NODISCARD virtual CBUniquePtr<ISeekableReadWriteStream> CreateReadWriteStream() = 0;
 	};
 }
 

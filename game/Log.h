@@ -51,15 +51,19 @@ namespace rgame
 
 	inline void LogInfo(rkit::StringView str)
 	{
+		rkit::Utf8Char_t newLine = u8'\n';
 		LogWriter &writer = LogManager::GetInstance().GetInfoWriter();
 		writer.WriteChars(str.ToSpan());
+		writer.WriteChars(rkit::Span<rkit::Utf8Char_t>(&newLine, 1));
 		writer.Flush();
 	}
 
 	inline void LogError(rkit::StringView str)
 	{
+		rkit::Utf8Char_t newLine = u8'\n';
 		LogWriter &writer = LogManager::GetInstance().GetErrorWriter();
 		writer.WriteChars(str.ToSpan());
+		writer.WriteChars(rkit::Span<rkit::Utf8Char_t>(&newLine, 1));
 		writer.Flush();
 	}
 
@@ -75,17 +79,21 @@ namespace rgame
 		LogErrorVFmt(fmt, rkit::CreateFormatParameterList<rkit::Utf8Char_t, TArgs...>(args...));
 	}
 
-	inline void LogVInfo(rkit::StringView fmt, const rkit::FormatParameterList<rkit::Utf8Char_t> &formatParams)
+	inline void LogInfoVFmt(rkit::StringView fmt, const rkit::FormatParameterList<rkit::Utf8Char_t> &formatParams)
 	{
+		rkit::Utf8Char_t newLine = u8'\n';
 		LogWriter &writer = LogManager::GetInstance().GetInfoWriter();
 		rkit::FormatString(writer, fmt, formatParams);
+		writer.WriteChars(rkit::Span<rkit::Utf8Char_t>(&newLine, 1));
 		writer.Flush();
 	}
 
-	inline void LogVError(rkit::StringView fmt, const rkit::FormatParameterList<rkit::Utf8Char_t> &formatParams)
+	inline void LogErrorVFmt(rkit::StringView fmt, const rkit::FormatParameterList<rkit::Utf8Char_t> &formatParams)
 	{
+		rkit::Utf8Char_t newLine = u8'\n';
 		LogWriter &writer = LogManager::GetInstance().GetInfoWriter();
 		rkit::FormatString(writer, fmt, formatParams);
+		writer.WriteChars(rkit::Span<rkit::Utf8Char_t>(&newLine, 1));
 		writer.Flush();
 	}
 }

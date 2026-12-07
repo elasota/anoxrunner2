@@ -1,0 +1,9 @@
+This is NOT a "recomp" or "decomp," this is a new engine.
+
+This project has a very strict zero-tolerance policy for IP infringement:
+
+Contributions containing code based on decompilation of the Anachronox executables (retail or demo) or any other third-party executable is not allowed
+
+Contributions containing code from the Quake II source release or any other release with an license incompatible with the MIT license are not allowed.
+
+Contributions containing data from the Anachronox assets are not allowed.

@@ -18,10 +18,10 @@ namespace rkit
 	CallbackDeleter::MemPtr_t DefaultMemCBAllocator::AllocateMemory(size_t size)
 	{
 		CallbackDeleter::MemPtr_t memPtr = {};
-		memPtr.m_mem = rkit::AllocateMemory(size);
+		memPtr.m_mem = DefaultMemAllocator::AllocateMemory(size);
 
 		if (memPtr.m_mem)
-			memPtr.m_cb = rkit::ReleaseMemory;
+			memPtr.m_cb = DefaultDeleter::DisposePtr;
 
 		return memPtr;
 	}

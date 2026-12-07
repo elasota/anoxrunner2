@@ -78,6 +78,7 @@ namespace rkit
 		UniquePtr(UniquePtr &&other) noexcept;
 		UniquePtr(std::nullptr_t);
 		explicit UniquePtr(T *obj, const MemPtr_t &mem);
+		~UniquePtr();
 
 		UniquePtr &operator=(const UniquePtr &) = delete;
 		UniquePtr &operator=(UniquePtr<T, TDeleter> &&other) noexcept;
@@ -100,9 +101,12 @@ namespace rkit
 
 		RKIT_NODISCARD bool IsValid() const;
 
+		void Reset();
 		void Detach();
 
 	private:
+		void Dispose();
+
 		T *m_obj = nullptr;
 		MemPtr_t m_mem = nullptr;
 	};
@@ -176,6 +180,11 @@ namespace rkit
 	{
 	}
 
+	template<class T, class TDeleter>
+	UniquePtr<T, TDeleter>::~UniquePtr()
+	{
+		Dispose();
+	}
 
 	template<class T, class TDeleter>
 	UniquePtr<T, TDeleter> &UniquePtr<T, TDeleter>::operator=(UniquePtr &&other) noexcept
@@ -263,9 +272,29 @@ namespace rkit
 	}
 
 	template<class T, class TDeleter>
+	void UniquePtr<T, TDeleter>::Reset()
+	{
+		Dispose();
+		Detach();
+	}
+
+	template<class T, class TDeleter>
 	void UniquePtr<T, TDeleter>::Detach()
 	{
 		m_obj = nullptr;
 		m_mem = TDeleter::DefaultPtr();
+	}
+
+	template<class T, class TDeleter>
+	void UniquePtr<T, TDeleter>::Dispose()
+	{
+		T *obj = m_obj;
+		MemPtr_t mem = m_mem;
+
+		if (obj)
+		{
+			obj->~T();
+			TDeleter::DisposePtr(mem);
+		}
 	}
 }

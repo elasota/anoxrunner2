@@ -22,14 +22,14 @@
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <CharacterSet>Unicode</CharacterSet>
-    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>ClangCL</PlatformToolset>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
-    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>ClangCL</PlatformToolset>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
@@ -97,6 +97,7 @@
     <ClCompile Include="Boot.cpp" />
     <ClCompile Include="CommandLine.cpp" />
     <ClCompile Include="ConvUtil_Win32.cpp" />
+    <ClCompile Include="DatFileSystem.cpp" />
     <ClCompile Include="FileSystem.cpp" />
     <ClCompile Include="FileSystem_Win32.cpp" />
     <ClCompile Include="Log.cpp" />
@@ -105,6 +106,7 @@
     <ClCompile Include="Mem_Win32.cpp" />
     <ClCompile Include="PathUtils.cpp" />
     <ClCompile Include="SingletonManager.cpp" />
+    <ClCompile Include="ZipFileSystem.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\include\rkit\Core\Algorithm.h" />
@@ -147,11 +149,13 @@
     <ClInclude Include="..\include\rkit\Core\UniquePtr.h" />
     <ClInclude Include="..\include\rkit\Core\Vector.h" />
     <ClInclude Include="CommandLine.h" />
+    <ClInclude Include="DatFileSystem.h" />
     <ClInclude Include="FileSystem.h" />
     <ClInclude Include="Log.h" />
     <ClInclude Include="Main.h" />
     <ClInclude Include="PathUtils.h" />
     <ClInclude Include="SingletonManager.h" />
+    <ClInclude Include="ZipFileSystem.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

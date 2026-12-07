@@ -5,6 +5,8 @@
 #include "NoCopy.h"
 #include "CoreProtos.h"
 
+#include <type_traits>
+
 namespace std
 {
 	struct random_access_iterator_tag;
