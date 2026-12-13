@@ -39,6 +39,9 @@
     <ClCompile Include="MutexProtectedStream.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="RangeLimitedReadStream.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="MutexProtectedStream.h">

@@ -63,8 +63,6 @@ namespace rgame
 				const rkit::StringView keyArg = args[i];
 				if (keyArg.Length() > 0 && keyArg[0] == u8'-')
 				{
-					const rkit::StringView valueArg = args[i + 1];
-
 					rkit::String key;
 					key.Set(keyArg.SubString(1));
 

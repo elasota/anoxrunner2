@@ -48,7 +48,7 @@ namespace rkit
 		return m_write->Flush();
 	}
 
-	Optional<FilePos_t> MutexProtectedStreamShared::GetSize() const
+	FilePos_t MutexProtectedStreamShared::GetSize() const
 	{
 		MutexLock lock(*m_mutex);
 
@@ -122,7 +122,7 @@ namespace rkit
 		return m_shared->Flush();
 	}
 
-	Optional<FilePos_t> MutexProtectedStreamWrapper::GetSize() const
+	FilePos_t MutexProtectedStreamWrapper::GetSize() const
 	{
 		return m_shared->GetSize();
 	}
@@ -246,12 +246,12 @@ namespace rkit
 			return false;
 	}
 
-	Optional<FilePos_t> MutexProtectedStream::Tell() const
+	FilePos_t MutexProtectedStream::Tell() const
 	{
 		return m_filePos;
 	}
 
-	Optional<FilePos_t> MutexProtectedStream::GetSize() const
+	FilePos_t MutexProtectedStream::GetSize() const
 	{
 		return m_baseStream->GetSize();
 	}

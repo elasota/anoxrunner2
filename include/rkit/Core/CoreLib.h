@@ -17,8 +17,8 @@
 
 namespace rkit::math
 {
-	float RKIT_CORELIB_API SoftwareSqrtf(float f);
-	double RKIT_CORELIB_API SoftwareSqrt(double f);
+	RKIT_NODISCARD float RKIT_CORELIB_API SoftwareSqrtf(float f);
+	RKIT_NODISCARD double RKIT_CORELIB_API SoftwareSqrt(double f);
 }
 
 namespace rkit
@@ -28,9 +28,10 @@ namespace rkit
 
 namespace rkit::io
 {
-	CBUniquePtr<IMutexProtectedReadStream> RKIT_CORELIB_API CreateMutexProtectedReadStream(ICallbackMemAllocator &memAlloc, CBUniquePtr<ISeekableReadStream> stream);
-	CBUniquePtr<IMutexProtectedWriteStream> RKIT_CORELIB_API CreateMutexProtectedWriteStream(ICallbackMemAllocator &memAlloc, CBUniquePtr<ISeekableReadWriteStream> stream);
-	CBUniquePtr<IMutexProtectedReadWriteStream> RKIT_CORELIB_API CreateMutexProtectedReadWriteStream(ICallbackMemAllocator &memAlloc, CBUniquePtr<ISeekableReadWriteStream> stream);
+	RKIT_NODISCARD CBUniquePtr<IMutexProtectedReadStream> RKIT_CORELIB_API CreateMutexProtectedReadStream(ICallbackMemAllocator &memAlloc, CBUniquePtr<ISeekableReadStream> stream);
+	RKIT_NODISCARD CBUniquePtr<IMutexProtectedWriteStream> RKIT_CORELIB_API CreateMutexProtectedWriteStream(ICallbackMemAllocator &memAlloc, CBUniquePtr<ISeekableReadWriteStream> stream);
+	RKIT_NODISCARD CBUniquePtr<IMutexProtectedReadWriteStream> RKIT_CORELIB_API CreateMutexProtectedReadWriteStream(ICallbackMemAllocator &memAlloc, CBUniquePtr<ISeekableReadWriteStream> stream);
+	RKIT_NODISCARD CBUniquePtr<ISeekableReadStream> RKIT_CORELIB_API CreateRangeLimitedReadStream(ICallbackMemAllocator &memAlloc, CBUniquePtr<ISeekableReadStream> stream, FilePos_t startPos, FilePos_t length);
 }
 
 namespace rkit::text::formatters
@@ -63,7 +64,7 @@ namespace rkit::text
 	//
 	// If decode fails, then the output contents are undefined.
 	// The output and input buffers must not overlap.
-	size_t RKIT_CORELIB_API ConvertText(void *outputChars, CharacterEncoding outEncoding, size_t outMaxChars, size_t &outCharsEmitted,
+	RKIT_NODISCARD size_t RKIT_CORELIB_API ConvertText(void *outputChars, CharacterEncoding outEncoding, size_t outMaxChars, size_t &outCharsEmitted,
 		const void *inputChars, CharacterEncoding inEncoding, size_t inCharCount, UnknownCharBehavior unknownCharBehavior, uint32_t unknownReplacementChar, bool inputMayBeInvalid);
 
 	void RKIT_CORELIB_API FormatUtf8String(IFormatStringWriter<Utf8Char_t> &writer, const Utf8Char_t *fmtChars, size_t numFmtChars, const FormatParameter<Utf8Char_t> *fmtParameters, size_t numFmtParameters);
@@ -72,19 +73,19 @@ namespace rkit::text
 
 namespace rkit::utils
 {
-	bool RKIT_CORELIB_API CharsToFloat(float &f, const uint8_t *chars, size_t &inOutLen);
-	bool RKIT_CORELIB_API CharsToDouble(double &f, const uint8_t *chars, size_t &inOutLen);
-	bool RKIT_CORELIB_API WCharsToFloat(float &f, const wchar_t *chars, size_t &inOutLen);
-	bool RKIT_CORELIB_API WCharsToDouble(double &f, const wchar_t *chars, size_t &inOutLen);
+	RKIT_NODISCARD bool RKIT_CORELIB_API CharsToFloat(float &f, const uint8_t *chars, size_t &inOutLen);
+	RKIT_NODISCARD bool RKIT_CORELIB_API CharsToDouble(double &f, const uint8_t *chars, size_t &inOutLen);
+	RKIT_NODISCARD bool RKIT_CORELIB_API WCharsToFloat(float &f, const wchar_t *chars, size_t &inOutLen);
+	RKIT_NODISCARD bool RKIT_CORELIB_API WCharsToDouble(double &f, const wchar_t *chars, size_t &inOutLen);
 
-	bool RKIT_CORELIB_API CharsToFloatDynamic(float &f, void *state, bool (*getOneCharCb)(void *state, int32_t &outChar), void (*unGetCharCb)(void *state));
-	bool RKIT_CORELIB_API CharsToDoubleDynamic(double &f, void *state, bool (*getOneCharCb)(void *state, int32_t &outChar), void (*unGetCharCb)(void *state));
+	RKIT_NODISCARD bool RKIT_CORELIB_API CharsToFloatDynamic(float &f, void *state, bool (*getOneCharCb)(void *state, int32_t &outChar), void (*unGetCharCb)(void *state));
+	RKIT_NODISCARD bool RKIT_CORELIB_API CharsToDoubleDynamic(double &f, void *state, bool (*getOneCharCb)(void *state, int32_t &outChar), void (*unGetCharCb)(void *state));
 
-	bool RKIT_CORELIB_API CharsToUInt64(uint64_t &i, uint8_t radix, const uint8_t *chars, size_t &inOutLen);
-	bool RKIT_CORELIB_API CharsToInt64(int64_t &i, uint8_t radix, const uint8_t *chars, size_t &inOutLen);
+	RKIT_NODISCARD bool RKIT_CORELIB_API CharsToUInt64(uint64_t &i, uint8_t radix, const uint8_t *chars, size_t &inOutLen);
+	RKIT_NODISCARD bool RKIT_CORELIB_API CharsToInt64(int64_t &i, uint8_t radix, const uint8_t *chars, size_t &inOutLen);
 
-	bool RKIT_CORELIB_API CharsToInt64Dynamic(int64_t &i, uint8_t radix, void *state, bool (*getOneCharCb)(void *state, int32_t &outChar), void (*unGetCharCb)(void *state));
-	bool RKIT_CORELIB_API CharsToUInt64Dynamic(uint64_t &i, uint8_t radix, void *state, bool (*getOneCharCb)(void *state, int32_t &outChar), void (*unGetCharCb)(void *state));
+	RKIT_NODISCARD bool RKIT_CORELIB_API CharsToInt64Dynamic(int64_t &i, uint8_t radix, void *state, bool (*getOneCharCb)(void *state, int32_t &outChar), void (*unGetCharCb)(void *state));
+	RKIT_NODISCARD bool RKIT_CORELIB_API CharsToUInt64Dynamic(uint64_t &i, uint8_t radix, void *state, bool (*getOneCharCb)(void *state, int32_t &outChar), void (*unGetCharCb)(void *state));
 
-	::rkit::HashValue_t RKIT_CORELIB_API ComputeHash(::rkit::HashValue_t baseHash, const void *data, size_t size);
+	RKIT_NODISCARD ::rkit::HashValue_t RKIT_CORELIB_API ComputeHash(::rkit::HashValue_t baseHash, const void *data, size_t size);
 }

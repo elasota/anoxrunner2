@@ -7,12 +7,23 @@
 namespace rgame
 {
 	class ZipFileSystemImpl;
+	class DatFileSystemImpl;
 
 	class ZipFileSystem final : public IFileSystem, public rkit::Opaque<ZipFileSystemImpl>
 	{
 	public:
-		rkit::UniquePtr<rkit::ISeekableReadStream> OpenFileRead(rkit::ByteStringView path) override;
-
 		static rkit::UniquePtr<IFileSystem> Create(rkit::UniquePtr<rkit::ISeekableReadStream> archiveStream);
+
+	protected:
+		rkit::CBUniquePtr<rkit::ISeekableReadStream> OpenFileReadInternal(rkit::ByteStringView path) override;
+	};
+
+	class DatFileSystem final : public IFileSystem, public rkit::Opaque<DatFileSystemImpl>
+	{
+	public:
+		static rkit::UniquePtr<IFileSystem> Create(rkit::UniquePtr<rkit::ISeekableReadStream> archiveStream);
+
+	protected:
+		rkit::CBUniquePtr<rkit::ISeekableReadStream> OpenFileReadInternal(rkit::ByteStringView path) override;
 	};
 }

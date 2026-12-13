@@ -22,7 +22,7 @@ namespace rkit
 		Optional<size_t> WritePartial(FilePos_t startPos, const void *data, size_t count);
 		bool Flush();
 
-		Optional<FilePos_t> GetSize() const;
+		FilePos_t GetSize() const;
 
 		CBUniquePtr<ISeekableReadStream> CreateReadStream();
 		CBUniquePtr<ISeekableWriteStream> CreateWriteStream();
@@ -58,7 +58,7 @@ namespace rkit
 		Optional<size_t> WritePartial(FilePos_t startPos, const void *data, size_t count) override;
 		bool Flush() override;
 
-		Optional<FilePos_t> GetSize() const override;
+		FilePos_t GetSize() const override;
 
 		CBUniquePtr<ISeekableReadStream> CreateReadStream() override;
 		CBUniquePtr<ISeekableWriteStream> CreateWriteStream() override;
@@ -84,8 +84,8 @@ namespace rkit
 		bool SeekCurrent(FileOffset_t pos) override;
 		bool SeekEnd(FileOffset_t pos) override;
 
-		Optional<FilePos_t> Tell() const override;
-		Optional<FilePos_t> GetSize() const override;
+		FilePos_t Tell() const override;
+		FilePos_t GetSize() const override;
 
 		bool Truncate(FilePos_t newSize) override;
 

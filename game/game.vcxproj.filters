@@ -60,7 +60,7 @@
     <ClCompile Include="ZipFileSystem.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="DatFileSystem.cpp">
+    <ClCompile Include="DeflateDecompressStream.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -199,9 +199,6 @@
     </ClInclude>
     <ClInclude Include="..\include\rkit\Core\MutexLock.h">
       <Filter>Header Files\rkit\Core</Filter>
-    </ClInclude>
-    <ClInclude Include="DatFileSystem.h">
-      <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="ZipFileSystem.h">
       <Filter>Header Files</Filter>

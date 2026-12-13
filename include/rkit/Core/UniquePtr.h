@@ -8,6 +8,9 @@
 
 namespace rkit
 {
+	class CallbackDeleter;
+	class DefaultDeleter;
+
 	template<class TSrc, class TDest>
 	struct DeleterConverter
 	{
@@ -47,6 +50,18 @@ namespace rkit
 		static bool IsPtrValid(MemPtr_t ptr);
 		static void DisposePtr(MemPtr_t ptr);
 		static void *GetMem(MemPtr_t ptr);
+	};
+
+	template<>
+	struct DeleterConverter<DefaultDeleter, CallbackDeleter>
+	{
+		using SrcPtr_t = DefaultDeleter::MemPtr_t;
+		using DestPtr_t = CallbackDeleter::MemPtr_t;
+
+		static constexpr bool kEnabled = true;
+
+		template<class TDefer = void>
+		static DestPtr_t ConvertPtr(const SrcPtr_t &srcPtr);
 	};
 
 	class DefaultMemAllocator
@@ -108,7 +123,7 @@ namespace rkit
 		void Dispose();
 
 		T *m_obj = nullptr;
-		MemPtr_t m_mem = nullptr;
+		MemPtr_t m_mem = TDeleter::DefaultPtr();
 	};
 }
 
@@ -236,7 +251,7 @@ namespace rkit
 
 		Detach();
 
-		return UniquePtr<TOther, TOtherDeleter>(obj, DeleterConverter<TDeleter, TDeleter>::ConvertPtr(mem));
+		return UniquePtr<TOther, TOtherDeleter>(obj, DeleterConverter<TDeleter, TOtherDeleter>::ConvertPtr(mem));
 	}
 
 	template<class T, class TDeleter>
@@ -296,5 +311,15 @@ namespace rkit
 			obj->~T();
 			TDeleter::DisposePtr(mem);
 		}
+	}
+
+	template<class TDefer>
+	DeleterConverter<DefaultDeleter, CallbackDeleter>::DestPtr_t DeleterConverter<DefaultDeleter, CallbackDeleter>::ConvertPtr(const SrcPtr_t &srcPtr)
+	{
+		CallbackDeleter::MemPtr_t result;
+		result.m_cb = DefaultDeleter::DisposePtr;
+		result.m_mem = srcPtr;
+
+		return result;
 	}
 }

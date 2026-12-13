@@ -22,14 +22,14 @@
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <CharacterSet>Unicode</CharacterSet>
-    <PlatformToolset>ClangCL</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
-    <PlatformToolset>ClangCL</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
@@ -42,12 +42,14 @@
     <Import Project="..\SDL3_import.props" />
     <Import Project="..\Win32.props" />
     <Import Project="..\Debug.props" />
+    <Import Project="..\zlib_import.props" />
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
     <Import Project="..\Common.props" />
     <Import Project="..\SDL3_import.props" />
     <Import Project="..\Win32.props" />
+    <Import Project="..\zlib_import.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -91,13 +93,16 @@
     <ProjectReference Include="..\thirdparty\SDL\VisualC\SDL\SDL.vcxproj">
       <Project>{81ce8daf-ebb2-4761-8e45-b71abcca8c68}</Project>
     </ProjectReference>
+    <ProjectReference Include="..\zlib\zlib.vcxproj">
+      <Project>{501085a5-cf33-48c5-9762-1c7eff82bd55}</Project>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Assert_Win32.cpp" />
     <ClCompile Include="Boot.cpp" />
     <ClCompile Include="CommandLine.cpp" />
     <ClCompile Include="ConvUtil_Win32.cpp" />
-    <ClCompile Include="DatFileSystem.cpp" />
+    <ClCompile Include="DeflateDecompressStream.cpp" />
     <ClCompile Include="FileSystem.cpp" />
     <ClCompile Include="FileSystem_Win32.cpp" />
     <ClCompile Include="Log.cpp" />
@@ -149,7 +154,6 @@
     <ClInclude Include="..\include\rkit\Core\UniquePtr.h" />
     <ClInclude Include="..\include\rkit\Core\Vector.h" />
     <ClInclude Include="CommandLine.h" />
-    <ClInclude Include="DatFileSystem.h" />
     <ClInclude Include="FileSystem.h" />
     <ClInclude Include="Log.h" />
     <ClInclude Include="Main.h" />

@@ -3,6 +3,7 @@
 #include <rkit/Core/Span.h>
 #include <rkit/Core/String.h>
 #include <rkit/Core/StringView.h>
+#include <rkit/Core/Vector.h>
 
 #include "Log.h"
 #include "CommandLine.h"

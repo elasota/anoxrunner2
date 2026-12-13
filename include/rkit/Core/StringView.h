@@ -61,13 +61,14 @@ namespace rkit
 
 		template<class TComparer>
 		bool StartsWith(const BaseStringView<TChar, TEncoding> &other, const TComparer &comparer) const;
-
 		bool StartsWith(const BaseStringView<TChar, TEncoding> &other) const;
+		bool StartsWith(const TChar &other) const;
 		bool StartsWithNoCase(const BaseStringView<TChar, TEncoding> &other) const;
 
 		template<class TComparer>
 		bool EndsWith(const BaseStringView<TChar, TEncoding> &other, const TComparer &comparer) const;
 		bool EndsWith(const BaseStringView<TChar, TEncoding> &other) const;
+		bool EndsWith(const TChar &ch) const;
 
 		bool EndsWithNoCase(const BaseStringView<TChar, TEncoding> &other) const;
 
@@ -226,6 +227,12 @@ bool rkit::BaseStringView<TChar, TEncoding>::StartsWith(const BaseStringView<TCh
 }
 
 template<class TChar, rkit::CharacterEncoding TEncoding>
+bool rkit::BaseStringView<TChar, TEncoding>::StartsWith(const TChar &ch) const
+{
+	return m_span.Count() > 0 && m_span[0] == ch;
+}
+
+template<class TChar, rkit::CharacterEncoding TEncoding>
 bool rkit::BaseStringView<TChar, TEncoding>::StartsWithNoCase(const BaseStringView<TChar, TEncoding> &other) const
 {
 	return StartsWith(other, CharCaseInsensitiveComparer<TChar, InvariantCharCaseAdjuster<TChar>>());
@@ -255,6 +262,12 @@ template<class TChar, rkit::CharacterEncoding TEncoding>
 bool rkit::BaseStringView<TChar, TEncoding>::EndsWith(const BaseStringView<TChar, TEncoding> &other) const
 {
 	return EndsWith(other, CharStrictComparer<TChar>());
+}
+
+template<class TChar, rkit::CharacterEncoding TEncoding>
+bool rkit::BaseStringView<TChar, TEncoding>::EndsWith(const TChar &ch) const
+{
+	return m_span.Count() > 0 && m_span[m_span.Count() - 1] == ch;
 }
 
 template<class TChar, rkit::CharacterEncoding TEncoding>

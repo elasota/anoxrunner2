@@ -246,28 +246,28 @@ namespace rkit
 		HashMap &operator=(HashMap<TKey, TValue, TSize> &&other) = default;
 
 		template<class TCandidateKey, class TCandidateValue, class TKeyHasher = Hasher<TCandidateKey>, class TKeyConstructor = DefaultElementConstructor<TKey, TCandidateKey>, class TValueConstructor = DefaultElementConstructor<TValue, TCandidateValue>>
-		void Set(TCandidateKey &&key, TCandidateValue &&value);
+		bool Set(TCandidateKey &&key, TCandidateValue &&value);
 
 		template<class TCandidateKey, class TCandidateValue, class TKeyHasher = Hasher<TCandidateKey>, class TKeyConstructor = DefaultElementConstructor<TKey, TCandidateKey>, class TValueConstructor = DefaultElementConstructor<TValue, TCandidateValue>>
-		void SetAndGetIterator(Iterator_t &outIterator, TCandidateKey &&key, TCandidateValue &&value);
+		bool SetAndGetIterator(Iterator_t &outIterator, TCandidateKey &&key, TCandidateValue &&value);
 
 		template<class TCandidateKey, class TCandidateValue, class TKeyHasher = Hasher<TCandidateKey>, class TKeyConstructor = DefaultElementConstructor<TKey, TCandidateKey>, class TValueConstructor = DefaultElementConstructor<TValue, TCandidateValue>>
-		void SetAndReplaceKey(TCandidateKey &&key, TCandidateValue &&value);
+		bool SetAndReplaceKey(TCandidateKey &&key, TCandidateValue &&value);
 
 		template<class TCandidateKey, class TCandidateValue, class TKeyHasher = Hasher<TCandidateKey>, class TKeyConstructor = DefaultElementConstructor<TKey, TCandidateKey>, class TValueConstructor = DefaultElementConstructor<TValue, TCandidateValue>>
-		void SetAndReplaceKeyAndGetIterator(Iterator_t &outIterator, TCandidateKey &&key, TCandidateValue &&value);
+		bool SetAndReplaceKeyAndGetIterator(Iterator_t &outIterator, TCandidateKey &&key, TCandidateValue &&value);
 
 		template<class TCandidateKey, class TCandidateValue, class TKeyConstructor = DefaultElementConstructor<TKey, TCandidateKey>, class TValueConstructor = DefaultElementConstructor<TValue, TCandidateValue>>
-		void SetPrehashed(HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value);
+		bool SetPrehashed(HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value);
 
 		template<class TCandidateKey, class TCandidateValue, class TKeyConstructor = DefaultElementConstructor<TKey, TCandidateKey>, class TValueConstructor = DefaultElementConstructor<TValue, TCandidateValue>>
-		void SetAndGetIteratorPrehashed(Iterator_t &outIterator, HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value);
+		bool SetAndGetIteratorPrehashed(Iterator_t &outIterator, HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value);
 
 		template<class TCandidateKey, class TCandidateValue, class TKeyConstructor = DefaultElementConstructor<TKey, TCandidateKey>, class TValueConstructor = DefaultElementConstructor<TValue, TCandidateValue>>
-		void SetAndReplaceKeyPrehashed(HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value);
+		bool SetAndReplaceKeyPrehashed(HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value);
 
 		template<class TCandidateKey, class TCandidateValue, class TKeyConstructor = DefaultElementConstructor<TKey, TCandidateKey>, class TValueConstructor = DefaultElementConstructor<TValue, TCandidateValue>>
-		void SetAndReplaceKeyAndGetIteratorPrehashed(Iterator_t &outIterator, HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value);
+		bool SetAndReplaceKeyAndGetIteratorPrehashed(Iterator_t &outIterator, HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value);
 
 		HashMapIterator<TKey, TValue, TSize> begin();
 		HashMapIterator<TKey, TValue, TSize> end();
@@ -295,7 +295,7 @@ namespace rkit
 
 	private:
 		template<class TCandidateKey, class TCandidateValue, class TKeyConstructor, class TValueConstructor, bool TWriteIterator, bool TReplaceKey>
-		void SetPrehashedInternal(Iterator_t *outIterator, HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value);
+		bool SetPrehashedInternal(Iterator_t *outIterator, HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value);
 	};
 }
 
@@ -928,7 +928,7 @@ bool rkit::HashTableBase<TKey, TValue, TSize>::FindKeyPosition(HashValue_t keyHa
 
 	do
 	{
-		if (GetOccupancyAt(pos) && m_keys[pos] == key)
+		if (GetOccupancyAt(pos) && key == m_keys[pos])
 		{
 			outPosition = pos;
 			return true;
@@ -1006,7 +1006,7 @@ bool rkit::HashSet<TKey, TSize>::Contains(const TCandidateKey &key) const
 
 template<class TKey, class TValue, class TSize>
 template<class TCandidateKey, class TCandidateValue, class TKeyHasher, class TKeyConstructor, class TValueConstructor>
-void rkit::HashMap<TKey, TValue, TSize>::Set(TCandidateKey &&key, TCandidateValue &&value)
+bool rkit::HashMap<TKey, TValue, TSize>::Set(TCandidateKey &&key, TCandidateValue &&value)
 {
 	const HashValue_t hash = TKeyHasher::ComputeHash(0, key);
 
@@ -1015,7 +1015,7 @@ void rkit::HashMap<TKey, TValue, TSize>::Set(TCandidateKey &&key, TCandidateValu
 
 template<class TKey, class TValue, class TSize>
 template<class TCandidateKey, class TCandidateValue, class TKeyHasher, class TKeyConstructor, class TValueConstructor>
-void rkit::HashMap<TKey, TValue, TSize>::SetAndGetIterator(Iterator_t &outIterator, TCandidateKey &&key, TCandidateValue &&value)
+bool rkit::HashMap<TKey, TValue, TSize>::SetAndGetIterator(Iterator_t &outIterator, TCandidateKey &&key, TCandidateValue &&value)
 {
 	const HashValue_t hash = TKeyHasher::ComputeHash(0, key);
 
@@ -1024,7 +1024,7 @@ void rkit::HashMap<TKey, TValue, TSize>::SetAndGetIterator(Iterator_t &outIterat
 
 template<class TKey, class TValue, class TSize>
 template<class TCandidateKey, class TCandidateValue, class TKeyHasher, class TKeyConstructor, class TValueConstructor>
-void rkit::HashMap<TKey, TValue, TSize>::SetAndReplaceKey(TCandidateKey &&key, TCandidateValue &&value)
+bool rkit::HashMap<TKey, TValue, TSize>::SetAndReplaceKey(TCandidateKey &&key, TCandidateValue &&value)
 {
 	const HashValue_t hash = TKeyHasher::ComputeHash(0, key);
 
@@ -1033,7 +1033,7 @@ void rkit::HashMap<TKey, TValue, TSize>::SetAndReplaceKey(TCandidateKey &&key, T
 
 template<class TKey, class TValue, class TSize>
 template<class TCandidateKey, class TCandidateValue, class TKeyHasher, class TKeyConstructor, class TValueConstructor>
-void rkit::HashMap<TKey, TValue, TSize>::SetAndReplaceKeyAndGetIterator(Iterator_t &outIterator, TCandidateKey &&key, TCandidateValue &&value)
+bool rkit::HashMap<TKey, TValue, TSize>::SetAndReplaceKeyAndGetIterator(Iterator_t &outIterator, TCandidateKey &&key, TCandidateValue &&value)
 {
 	const HashValue_t hash = TKeyHasher::ComputeHash(0, key);
 
@@ -1042,35 +1042,35 @@ void rkit::HashMap<TKey, TValue, TSize>::SetAndReplaceKeyAndGetIterator(Iterator
 
 template<class TKey, class TValue, class TSize>
 template<class TCandidateKey, class TCandidateValue, class TKeyConstructor, class TValueConstructor>
-void rkit::HashMap<TKey, TValue, TSize>::SetPrehashed(HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value)
+bool rkit::HashMap<TKey, TValue, TSize>::SetPrehashed(HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value)
 {
 	return SetPrehashedInternal<TCandidateKey, TCandidateValue, TKeyConstructor, TValueConstructor, false, false>(nullptr, hash, std::forward<TCandidateKey>(key), std::forward<TCandidateValue>(value));
 }
 
 template<class TKey, class TValue, class TSize>
 template<class TCandidateKey, class TCandidateValue, class TKeyConstructor, class TValueConstructor>
-void rkit::HashMap<TKey, TValue, TSize>::SetAndGetIteratorPrehashed(Iterator_t &outIterator, HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value)
+bool rkit::HashMap<TKey, TValue, TSize>::SetAndGetIteratorPrehashed(Iterator_t &outIterator, HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value)
 {
 	return SetPrehashedInternal<TCandidateKey, TCandidateValue, TKeyConstructor, TValueConstructor, true, false>(&outIterator, hash, std::forward<TCandidateKey>(key), std::forward<TCandidateValue>(value));
 }
 
 template<class TKey, class TValue, class TSize>
 template<class TCandidateKey, class TCandidateValue, class TKeyConstructor, class TValueConstructor>
-void rkit::HashMap<TKey, TValue, TSize>::SetAndReplaceKeyPrehashed(HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value)
+bool rkit::HashMap<TKey, TValue, TSize>::SetAndReplaceKeyPrehashed(HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value)
 {
 	return SetPrehashedInternal<TCandidateKey, TCandidateValue, TKeyConstructor, TValueConstructor, false, true>(nullptr, hash, std::forward<TCandidateKey>(key), std::forward<TCandidateValue>(value));
 }
 
 template<class TKey, class TValue, class TSize>
 template<class TCandidateKey, class TCandidateValue, class TKeyConstructor, class TValueConstructor>
-void rkit::HashMap<TKey, TValue, TSize>::SetAndReplaceKeyAndGetIteratorPrehashed(Iterator_t &outIterator, HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value)
+bool rkit::HashMap<TKey, TValue, TSize>::SetAndReplaceKeyAndGetIteratorPrehashed(Iterator_t &outIterator, HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value)
 {
 	return SetPrehashedInternal<TCandidateKey, TCandidateValue, TKeyConstructor, TValueConstructor, true, true>(&outIterator, hash, std::forward<TCandidateKey>(key), std::forward<TCandidateValue>(value));
 }
 
 template<class TKey, class TValue, class TSize>
 template<class TCandidateKey, class TCandidateValue, class TKeyConstructor, class TValueConstructor, bool TWriteIterator, bool TReplaceKey>
-void rkit::HashMap<TKey, TValue, TSize>::SetPrehashedInternal(Iterator_t *outIterator, HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value)
+bool rkit::HashMap<TKey, TValue, TSize>::SetPrehashedInternal(Iterator_t *outIterator, HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value)
 {
 	TSize position = 0;
 	if (this->FindKeyPosition<TCandidateKey>(hash, key, position))
@@ -1083,13 +1083,8 @@ void rkit::HashMap<TKey, TValue, TSize>::SetPrehashedInternal(Iterator_t *outIte
 
 		TValue *valuePtr = this->m_values.GetValuePtrAt(position);
 
-		if constexpr (TValueConstructor::kMayThrow)
-			return TValueConstructor::Assign(*valuePtr, std::forward<TCandidateValue>(value));
-		else
-		{
-			TValueConstructor::Assign(*valuePtr, std::forward<TCandidateValue>(value));
-			return;
-		}
+		TValueConstructor::Assign(*valuePtr, std::forward<TCandidateValue>(value));
+		return false;
 	}
 
 	this->CreatePositionForNewEntry(hash, position);
@@ -1134,6 +1129,8 @@ void rkit::HashMap<TKey, TValue, TSize>::SetPrehashedInternal(Iterator_t *outIte
 	}
 	else
 		TValueConstructor::Construct(this->m_values.GetValuePtrAt(position), std::forward<TCandidateValue>(value));
+
+	return true;
 }
 
 

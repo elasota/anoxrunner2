@@ -1,6 +1,6 @@
 #pragma once
 
-#include "EndianProto.h"
+#include "CoreProtos.h"
 #include "StaticArray.h"
 
 namespace rkit

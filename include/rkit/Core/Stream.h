@@ -18,6 +18,9 @@ namespace rkit
 		RKIT_NODISCARD bool ReadAll(void *data, size_t count);
 
 		template<class T>
+		RKIT_NODISCARD bool ReadOneBinaryTo(T &value);
+
+		template<class T>
 		RKIT_NODISCARD Optional<T> ReadOneBinary();
 
 		template<class T>
@@ -48,8 +51,8 @@ namespace rkit
 		RKIT_NODISCARD virtual bool SeekCurrent(FileOffset_t pos) = 0;
 		RKIT_NODISCARD virtual bool SeekEnd(FileOffset_t pos) = 0;
 
-		RKIT_NODISCARD virtual Optional<FilePos_t> Tell() const = 0;
-		RKIT_NODISCARD virtual Optional<FilePos_t> GetSize() const = 0;
+		RKIT_NODISCARD virtual FilePos_t Tell() const = 0;
+		RKIT_NODISCARD virtual FilePos_t GetSize() const = 0;
 	};
 
 	struct IReadWriteStream : public virtual IReadStream, public virtual IWriteStream
@@ -73,7 +76,7 @@ namespace rkit
 	{
 		virtual ~IMutexProtectedStream() {}
 
-		virtual Optional<FilePos_t> GetSize() const = 0;
+		virtual FilePos_t GetSize() const = 0;
 	};
 
 	struct IMutexProtectedReadStream : public virtual IMutexProtectedStream
@@ -127,6 +130,12 @@ bool rkit::IWriteStream::WriteAllSpan(const rkit::Span<T> &span)
 		return true;
 
 	return WriteAll(span.Ptr(), span.Count() * sizeof(T));
+}
+
+template<class T>
+RKIT_NODISCARD bool rkit::IReadStream::ReadOneBinaryTo(T &value)
+{
+	return this->ReadAll(&value, sizeof(T));
 }
 
 template<class T>

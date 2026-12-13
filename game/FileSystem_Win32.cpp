@@ -43,8 +43,8 @@ namespace rgame
 		bool SeekStart(rkit::FilePos_t pos) override;
 		bool SeekCurrent(rkit::FileOffset_t pos) override;
 		bool SeekEnd(rkit::FileOffset_t pos) override;
-		rkit::Optional<rkit::FilePos_t> Tell() const override;
-		rkit::Optional<rkit::FilePos_t> GetSize() const override;
+		rkit::FilePos_t Tell() const override;
+		rkit::FilePos_t GetSize() const override;
 		bool Truncate(rkit::FilePos_t size) override;
 
 	private:
@@ -275,28 +275,28 @@ namespace rgame
 		return !!::SetFilePointerEx(m_handle, posLI, nullptr, FILE_END);
 	}
 
-	rkit::Optional<rkit::FilePos_t> File_Win32::Tell() const
+	rkit::FilePos_t File_Win32::Tell() const
 	{
 		if (m_handle == INVALID_HANDLE_VALUE)
-			return rkit::Optional<rkit::FilePos_t>();
+			return 0;
 
 		LARGE_INTEGER moveDistLI = {};
 		LARGE_INTEGER newFilePointer = {};
 
 		if (!::SetFilePointerEx(m_handle, moveDistLI, &newFilePointer, FILE_CURRENT))
-			return rkit::Optional<rkit::FilePos_t>();
+			return 0;
 
 		return static_cast<rkit::FilePos_t>(newFilePointer.QuadPart);
 	}
 
-	rkit::Optional<rkit::FilePos_t> File_Win32::GetSize() const
+	rkit::FilePos_t File_Win32::GetSize() const
 	{
 		if (m_handle == INVALID_HANDLE_VALUE)
-			return rkit::Optional<rkit::FilePos_t>();
+			return 0;
 
 		LARGE_INTEGER fileSizeLI = {};
 		if (!::GetFileSizeEx(m_handle, &fileSizeLI))
-			return rkit::Optional<rkit::FilePos_t>();
+			return 0;
 
 		return static_cast<rkit::FilePos_t>(fileSizeLI.QuadPart);
 	}

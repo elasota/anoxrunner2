@@ -4,7 +4,6 @@
 #include "Log.h"
 #include "PathUtils.h"
 #include "ZipFileSystem.h"
-#include "DatFileSystem.h"
 
 #include <rkit/Core/HashTable.h>
 #include <rkit/Core/NewDelete.h>
@@ -18,11 +17,12 @@ namespace rgame
 	class CompositeFileSystem : public IFileSystem
 	{
 	public:
-		rkit::UniquePtr<rkit::ISeekableReadStream> OpenFileRead(rkit::ByteStringView path) override;
-
 		void Initialize() override;
 
 		void RegisterDependencies() override;
+
+	protected:
+		rkit::CBUniquePtr<rkit::ISeekableReadStream> OpenFileReadInternal(rkit::ByteStringView path) override;
 
 	private:
 		static bool IsDelimiterChar(uint8_t ch);
@@ -32,19 +32,19 @@ namespace rgame
 		rkit::UniquePtr<IBackendFileSystem> m_systemFS;
 	};
 
-	rkit::UniquePtr<rkit::ISeekableReadStream> CompositeFileSystem::OpenFileRead(rkit::ByteStringView unnormalizedPath)
+	rkit::CBUniquePtr<rkit::ISeekableReadStream> CompositeFileSystem::OpenFileReadInternal(rkit::ByteStringView unnormalizedPath)
 	{
 		rkit::ByteString bstr;
 		const rkit::Optional<rkit::ByteStringView> pathOpt = PathUtils::NormalizePath(unnormalizedPath, bstr);
 
 		if (!pathOpt.IsSet())
-			return rkit::UniquePtr<rkit::ISeekableReadStream>();
+			return rkit::CBUniquePtr<rkit::ISeekableReadStream>();
 
 		const rkit::ByteStringView path = pathOpt.Get();
 
 		for (size_t i = 0; i < m_zipArchives.Count(); i++)
 		{
-			rkit::UniquePtr<rkit::ISeekableReadStream> zipFSFile = m_zipArchives[m_zipArchives.Count() - 1 - i]->OpenFileRead(path);
+			rkit::CBUniquePtr<rkit::ISeekableReadStream> zipFSFile = m_zipArchives[m_zipArchives.Count() - 1 - i]->OpenFileRead(path);
 			if (zipFSFile.IsValid())
 				return zipFSFile;
 		}
@@ -69,13 +69,12 @@ namespace rgame
 				if (it != m_datArchives.end())
 				{
 					IFileSystem &datFS = *it.Value();
-					rkit::UniquePtr<rkit::ISeekableReadStream> datFSFile = datFS.OpenFileRead(path.SubString(firstDelimiterPos.Get() + 1));
+					rkit::CBUniquePtr<rkit::ISeekableReadStream> datFSFile = datFS.OpenFileRead(path.SubString(firstDelimiterPos.Get() + 1));
 					if (datFSFile.IsValid())
 						return datFSFile;
 				}
 			}
 		}
-
 
 		{
 			rkit::UniquePtr<rkit::ISeekableReadStream> sysFSFile = m_systemFS->OpenFileRead(path);
@@ -106,7 +105,10 @@ namespace rgame
 				if (zipStream.IsValid())
 					zipArchive = ZipFileSystem::Create(std::move(zipStream));
 				if (zipArchive.IsValid())
+				{
 					m_zipArchives.Append(std::move(zipArchive));
+					LogErrorFmt(u8"Mounted zip archive {}", archiveName);
+				}
 				else
 					LogErrorFmt(u8"Failed to open zip archive {}", archiveName);
 			}
@@ -122,6 +124,8 @@ namespace rgame
 					datArcNameStr.Set(archiveName.SubString(0, archiveName.Length() - 4));
 
 					m_datArchives.Set(std::move(datArcNameStr), std::move(datArchive));
+
+					LogErrorFmt(u8"Mounted afs archive {}", archiveName);
 				}
 				else
 					LogErrorFmt(u8"Failed to open dat archive {}", archiveName);
