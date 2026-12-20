@@ -39,8 +39,17 @@ namespace rkit
 		BaseStringView(const TChar *chars, size_t length);
 		explicit BaseStringView(const Span<const TChar> &span);
 
-		template<size_t TLength>
-		BaseStringView(const TChar(&charsArray)[TLength]);
+		template<class TCharsParam, size_t TLength, typename =
+			std::enable_if_t<
+				std::is_same_v<TCharsParam, TChar>
+				|| (
+					std::is_same_v<TCharsParam, char>
+					&& std::is_same_v<TChar, uint8_t>
+					&& TEncoding == CharacterEncoding::kByte
+					)
+			>
+		>
+		BaseStringView(const TCharsParam(&charsArray)[TLength]);
 
 		static BaseStringView FromCString(const TChar *chars);
 
@@ -121,9 +130,9 @@ rkit::BaseStringView<TChar, TEncoding>::BaseStringView(const TChar *chars, size_
 }
 
 template<class TChar, rkit::CharacterEncoding TEncoding>
-template<size_t TLength>
-rkit::BaseStringView<TChar, TEncoding>::BaseStringView(const TChar(&charsArray)[TLength])
-	: m_span(charsArray, TLength - 1)
+template<class TCharsParam, size_t TLength, typename>
+rkit::BaseStringView<TChar, TEncoding>::BaseStringView(const TCharsParam(&charsArray)[TLength])
+	: m_span(reinterpret_cast<const TChar *>(charsArray), TLength - 1)
 {
 }
 

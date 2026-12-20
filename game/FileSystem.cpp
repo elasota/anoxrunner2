@@ -8,6 +8,7 @@
 #include <rkit/Core/HashTable.h>
 #include <rkit/Core/NewDelete.h>
 #include <rkit/Core/Optional.h>
+#include <rkit/Core/QuickSort.h>
 #include <rkit/Core/Stream.h>
 #include <rkit/Core/String.h>
 #include <rkit/Core/Vector.h>
@@ -21,11 +22,25 @@ namespace rgame
 
 		void RegisterDependencies() override;
 
+
 	protected:
 		rkit::CBUniquePtr<rkit::ISeekableReadStream> OpenFileReadInternal(rkit::ByteStringView path) override;
+		bool EnumerateDirectoryInternal(rkit::ByteStringView path, const DirectoryEnumerator &enumerator) const override;
 
 	private:
-		static bool IsDelimiterChar(uint8_t ch);
+		struct DirectoryEnumItem
+		{
+			rkit::ByteStringView m_name;
+			bool m_isDirectory = false;
+		};
+
+		struct DirectoryEnumCollator
+		{
+			rkit::Vector<DirectoryEnumItem> m_items;
+			rkit::HashSet<rkit::ByteStringView> m_uniqueItems;
+		};
+
+		static void CollateDirectoryItems(void *userdata, rkit::ByteStringView name, bool isDirectory);
 
 		rkit::HashMap<rkit::ByteString, rkit::UniquePtr<IFileSystem>> m_datArchives;
 		rkit::Vector<rkit::UniquePtr<IFileSystem>> m_zipArchives;
@@ -83,6 +98,89 @@ namespace rgame
 		}
 
 		return rkit::UniquePtr<rkit::ISeekableReadStream>();
+	}
+
+	bool CompositeFileSystem::EnumerateDirectoryInternal(rkit::ByteStringView unnormalizedPath, const DirectoryEnumerator &enumerator) const
+	{
+		rkit::ByteString bstr;
+		const rkit::Optional<rkit::ByteStringView> pathOpt = PathUtils::NormalizePath(unnormalizedPath, bstr);
+
+		if (!pathOpt.IsSet())
+			return false;
+
+		const rkit::ByteStringView path = pathOpt.Get();
+
+		DirectoryEnumCollator collator;
+		DirectoryEnumerator collateEnumerator;
+		collateEnumerator.m_userdata = &collator;
+		collateEnumerator.m_enumerateItem = CollateDirectoryItems;
+
+		bool isAnyDirectory = false;
+
+		for (size_t i = 0; i < m_zipArchives.Count(); i++)
+		{
+			if (m_zipArchives[m_zipArchives.Count() - 1 - i]->EnumerateDirectory(path, collateEnumerator))
+				isAnyDirectory = true;
+		}
+
+		{
+			rkit::Optional<size_t> firstDelimiterPos;
+
+			for (size_t i = 0; i < path.Length(); i++)
+			{
+				if (i == '/')
+				{
+					firstDelimiterPos = i;
+					break;
+				}
+			}
+
+			if (firstDelimiterPos.IsSet())
+			{
+				const rkit::HashMap<rkit::ByteString, rkit::UniquePtr<IFileSystem>>::ConstIterator_t it =
+					m_datArchives.Find(path.SubString(0, firstDelimiterPos.IsSet()));
+
+				if (it != m_datArchives.end())
+				{
+					IFileSystem &datFS = *it.Value();
+					if (datFS.EnumerateDirectory(path.SubString(firstDelimiterPos.Get() + 1), collateEnumerator))
+						isAnyDirectory = true;
+				}
+			}
+		}
+
+		if (m_systemFS->EnumerateDirectory(path, collateEnumerator))
+			isAnyDirectory = true;
+
+		if (!isAnyDirectory)
+			return false;
+
+		rkit::QuickSort(collator.m_items.begin(), collator.m_items.end(), [](const DirectoryEnumItem &a, const DirectoryEnumItem &b)
+			{
+				return a.m_name < b.m_name;
+			});
+
+		for (const DirectoryEnumItem &item : collator.m_items)
+			enumerator.m_enumerateItem(enumerator.m_userdata, item.m_name, item.m_isDirectory);
+
+		return true;
+	}
+
+	void CompositeFileSystem::CollateDirectoryItems(void *userdata, rkit::ByteStringView name, bool isDirectory)
+	{
+		DirectoryEnumCollator *collator = static_cast<DirectoryEnumCollator *>(userdata);
+
+		const rkit::HashValue_t hashValue = rkit::Hasher<rkit::ByteStringView>::ComputeHash(0, name);
+		if (collator->m_uniqueItems.ContainsPrehashed(hashValue, name))
+			return;
+
+		collator->m_uniqueItems.AddPrehashed(hashValue, name);
+
+		DirectoryEnumItem item;
+		item.m_name = name;
+		item.m_isDirectory = isDirectory;
+
+		collator->m_items.Append(item);
 	}
 
 	void CompositeFileSystem::RegisterDependencies()

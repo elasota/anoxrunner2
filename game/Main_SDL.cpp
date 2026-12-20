@@ -24,6 +24,8 @@ static SDL_AppResult ProgramToAppResult(rgame::ProgramState programState)
 
 SDL_AppResult SDL_AppInit(void **appState, int argc, char *argv[])
 {
+	rgame::PreBootProgram();
+
 	rkit::Vector<rkit::String> args;
 
 	for (int i = 1; i < argc; i++)
@@ -58,9 +60,11 @@ SDL_AppResult SDL_AppEvent(void *appState, SDL_Event *event)
 
 SDL_AppResult SDL_AppIterate(void *appState)
 {
+	return ProgramToAppResult(rgame::RunProgramFrame());
 	return SDL_APP_CONTINUE;
 }
 
 void SDL_AppQuit(void *appState, SDL_AppResult result)
 {
+	rgame::ShutdownProgram();
 }

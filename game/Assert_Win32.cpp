@@ -5,15 +5,34 @@
 
 #include "ConvUtil_Win32.h"
 
-namespace rkit
+namespace rgame
 {
-	void AssertionFailureFunc(const char *exprStr, const char *file, unsigned int line)
+	class DefaultAssertHandler_Win32 final : public rkit::IAssertHandler
 	{
-		Vector<wchar_t> exprWChar;
-		Vector<wchar_t> fileWChar;
+	public:
+		void AssertionFailure(const char *exprStr, const char *file, unsigned int line) override;
 
-		if (!ConvUtil_Win32::UTF8ToUTF16(ReinterpretAnsiCharToUtf8Char(exprStr), exprWChar)
-			|| !ConvUtil_Win32::UTF8ToUTF16(ReinterpretAnsiCharToUtf8Char(file), fileWChar))
+		static DefaultAssertHandler_Win32 *GetInstance();
+
+	private:
+		static DefaultAssertHandler_Win32 ms_instance;
+	};
+
+	DefaultAssertHandler_Win32 DefaultAssertHandler_Win32::ms_instance;
+
+	rkit::IAssertHandler *GetPlatformDefaultAssertHandler()
+	{
+		return DefaultAssertHandler_Win32::GetInstance();
+	}
+
+	void DefaultAssertHandler_Win32::AssertionFailure(const char *exprStr, const char *file, unsigned int line)
+	{
+#if !!RKIT_ENABLE_ASSERTS
+		rkit::Vector<wchar_t> exprWChar;
+		rkit::Vector<wchar_t> fileWChar;
+
+		if (!rkit::ConvUtil_Win32::UTF8ToUTF16(rkit::ReinterpretAnsiCharToUtf8Char(exprStr), exprWChar)
+			|| !rkit::ConvUtil_Win32::UTF8ToUTF16(rkit::ReinterpretAnsiCharToUtf8Char(file), fileWChar))
 		{
 			_wassert(L"Error converting assert message", L"", line);
 		}
@@ -21,5 +40,11 @@ namespace rkit
 		{
 			_wassert(exprWChar.GetBuffer(), fileWChar.GetBuffer(), line);
 		}
+#endif
+	}
+
+	DefaultAssertHandler_Win32 *DefaultAssertHandler_Win32::GetInstance()
+	{
+		return &ms_instance;
 	}
 }

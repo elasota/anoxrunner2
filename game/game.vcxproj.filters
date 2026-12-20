@@ -63,6 +63,42 @@
     <ClCompile Include="DeflateDecompressStream.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="GraphicsSubsystem_SDL.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="FatalError.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Error_Win32.h">
+      <Filter>Header Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Error_Win32.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GameThread.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="FakeCoroThread.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GameMain.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="AsyncFileLoader_Threaded.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Console.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="AutoLowerString.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="FileCache.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="FileBlob.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="FileSystem.h">
@@ -203,5 +239,70 @@
     <ClInclude Include="ZipFileSystem.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="GraphicsSubsystem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Error.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GameThread.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\CoroFinalizer.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\CoroThread.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Coroutine.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Endian.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Future.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\RefCounted.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\CallbackDeleterMemPtr.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Exception.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\rkit\Core\Thread.h">
+      <Filter>Header Files\rkit\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="FakeCoroThread.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GameMain.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="AsyncFileLoader.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Console.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="CIString.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="AutoLowerString.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="FileCache.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="FileBlob.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\include\rkit\Core\Memory.inl">
+      <Filter>Header Files\rkit\Core</Filter>
+    </None>
   </ItemGroup>
 </Project>

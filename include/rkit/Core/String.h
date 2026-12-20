@@ -142,6 +142,7 @@ namespace rkit
 
 		void Clear();
 
+		View_t SubString(size_t start) const;
 		View_t SubString(size_t start, size_t length) const;
 		Span<const TChar> ToSpan() const;
 
@@ -635,6 +636,12 @@ void rkit::BaseString<TChar, TEncoding, TStaticSize>::Clear()
 {
 	Evict();
 	UnsafeReset();
+}
+
+template<class TChar, rkit::CharacterEncoding TEncoding, size_t TStaticSize>
+rkit::BaseStringView<TChar, TEncoding> rkit::BaseString<TChar, TEncoding, TStaticSize>::SubString(size_t start) const
+{
+	return rkit::BaseStringView<TChar, TEncoding>(*this).SubString(start);
 }
 
 template<class TChar, rkit::CharacterEncoding TEncoding, size_t TStaticSize>

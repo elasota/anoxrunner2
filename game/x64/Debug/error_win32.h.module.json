@@ -1,0 +1,22 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "x64\\Debug\\Error_Win32.h.obj",
+            "outputs": [
+                "C:\\src2\\anoxrunner2\\game\\x64\\Debug\\vc145.pdb",
+                "x64\\Debug\\",
+                "C:\\src2\\anoxrunner2\\game\\x64\\Debug\\Error_Win32.h.ifc"
+            ],
+            "provides": [
+                {
+                    "logical-name": "Error_Win32.h",
+                    "source-path": "c:\\src2\\anoxrunner2\\game\\error_win32.h",
+                    "lookup-method": "absolute"
+                }
+            ],
+            "requires": []
+        }
+    ]
+}

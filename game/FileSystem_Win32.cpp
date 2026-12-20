@@ -65,6 +65,9 @@ namespace rgame
 			rkit::UniquePtr<Directory_Win32> m_directory;
 		};
 
+		using GetFileCBSpan_t = rkit::CallbackSpan<const FileInfo *, const Directory_Win32 *>;
+		using GetDirCBSpan_t = rkit::CallbackSpan<const DirectoryInfo *, const Directory_Win32 *>;
+
 		void AddFile(NormalizedName normalizedName);
 		void AddDirectory(NormalizedName normalizedName, rkit::UniquePtr<Directory_Win32> directory);
 		void BuildLookup();
@@ -72,13 +75,18 @@ namespace rgame
 		const DirectoryInfo *GetDirectory(rkit::ByteStringView name) const;
 		const FileInfo *GetFile(rkit::ByteStringView name) const;
 
-	private:
+		GetFileCBSpan_t GetFiles() const;
+		GetDirCBSpan_t GetDirectories() const;
 
+	private:
 		struct LookupInfo
 		{
 			size_t m_index = 0;
 			bool m_isDirectory = false;
 		};
+
+		static const DirectoryInfo *GetDirectorySpanCB(Directory_Win32 const *const &self, size_t index);
+		static const FileInfo *GetFileSpanCB(Directory_Win32 const *const &self, size_t index);
 
 		rkit::Vector<FileInfo> m_files;
 		rkit::Vector<DirectoryInfo> m_directories;
@@ -117,6 +125,8 @@ namespace rgame
 		rkit::UniquePtr<rkit::ISeekableReadStream> OpenFileRead(rkit::ByteStringView path) override;
 		rkit::UniquePtr<rkit::ISeekableReadStream> OpenArchive(rkit::ByteStringView path) override;
 		rkit::CallbackSpan<rkit::ByteStringView, const void *> GetArchives() const override;
+
+		bool EnumerateDirectory(rkit::ByteStringView path, const DirectoryEnumerator &enumerator) const override;
 
 	private:
 		static rkit::UniquePtr<rkit::ISeekableReadStream> OpenFileReadAbs(rkit::StringView fullPath);
@@ -416,6 +426,26 @@ namespace rgame
 		return &m_files[it.Value().m_index];
 	}
 
+	Directory_Win32::GetFileCBSpan_t Directory_Win32::GetFiles() const
+	{
+		return GetFileCBSpan_t(GetFileSpanCB, this, m_files.Count());
+	}
+
+	Directory_Win32::GetDirCBSpan_t Directory_Win32::GetDirectories() const
+	{
+		return GetDirCBSpan_t(GetDirectorySpanCB, this, m_directories.Count());
+	}
+
+	const Directory_Win32::DirectoryInfo *Directory_Win32::GetDirectorySpanCB(Directory_Win32 const *const &self, size_t index)
+	{
+		return &self->m_directories[index];
+	}
+
+	const Directory_Win32::FileInfo *Directory_Win32::GetFileSpanCB(Directory_Win32 const *const &self, size_t index)
+	{
+		return &self->m_files[index];
+	}
+
 	DirScan_Win32::DirScan_Win32(rkit::String directory)
 	{
 		directory += u8"\\*";
@@ -539,6 +569,50 @@ namespace rgame
 		}
 
 		return rkit::UniquePtr<rkit::ISeekableReadStream>();
+	}
+
+	bool FileSystem_Win32::EnumerateDirectory(rkit::ByteStringView path, const DirectoryEnumerator &enumerator) const
+	{
+		Directory_Win32 *directory = m_rootDirectory.Get();
+		for (;;)
+		{
+			size_t delimiterPos = 0;
+			for (const uint8_t ch : path)
+			{
+				if (ch == '/')
+					break;
+				delimiterPos++;
+			}
+
+			if (delimiterPos == path.Length())
+			{
+				const Directory_Win32::DirectoryInfo *dirInfo = directory->GetDirectory(path);
+				if (!dirInfo)
+					return false;
+
+				for (const Directory_Win32::FileInfo *subFile : dirInfo->m_directory->GetFiles())
+					enumerator.m_enumerateItem(enumerator.m_userdata, subFile->m_name.GetNormalizedName(), false);
+
+				for (const Directory_Win32::DirectoryInfo *subDir : dirInfo->m_directory->GetDirectories())
+					enumerator.m_enumerateItem(enumerator.m_userdata, subDir->m_name.GetNormalizedName(), true);
+
+				return true;
+			}
+			else
+			{
+				const rkit::ByteStringView pathFilePart = path.SubString(delimiterPos + 1);
+
+				const Directory_Win32::DirectoryInfo *dirInfo = directory->GetDirectory(path);
+				if (!dirInfo)
+					return false;
+
+				directory = dirInfo->m_directory.Get();
+
+				path = pathFilePart;
+			}
+		}
+
+		return false;
 	}
 
 	rkit::UniquePtr<rkit::ISeekableReadStream> FileSystem_Win32::OpenArchive(rkit::ByteStringView path)

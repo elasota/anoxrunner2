@@ -25,20 +25,12 @@ namespace rkit
 	class CallbackDeleter
 	{
 	public:
-		struct MemAndCB
-		{
-			typedef void (*DeleteMemCallback_t)(void *mem);
+		typedef CallbackDeleterMemPtr MemPtr_t;
 
-			void *m_mem = nullptr;
-			DeleteMemCallback_t m_cb = nullptr;
-		};
-
-		typedef MemAndCB MemPtr_t;
-
-		static MemAndCB DefaultPtr();
-		static bool IsPtrValid(const MemAndCB &memAndCB);
-		static void DisposePtr(const MemAndCB &memAndCB);
-		static void *GetMem(const MemAndCB &memAndCB);
+		static CallbackDeleterMemPtr DefaultPtr();
+		static bool IsPtrValid(const CallbackDeleterMemPtr &memAndCB);
+		static void DisposePtr(const CallbackDeleterMemPtr &memAndCB);
+		static void *GetMem(const CallbackDeleterMemPtr &memAndCB);
 	};
 
 	class DefaultDeleter
@@ -128,6 +120,7 @@ namespace rkit
 }
 
 #include "RKitAssert.h"
+#include "CallbackDeleterMemPtr.h"
 
 namespace rkit
 {
@@ -137,23 +130,23 @@ namespace rkit
 		return srcPtr;
 	}
 
-	inline bool CallbackDeleter::IsPtrValid(const MemAndCB &memAndCB)
+	inline bool CallbackDeleter::IsPtrValid(const CallbackDeleterMemPtr &memAndCB)
 	{
 		return memAndCB.m_mem != nullptr;
 	}
 
-	inline CallbackDeleter::MemAndCB CallbackDeleter::DefaultPtr()
+	inline CallbackDeleterMemPtr CallbackDeleter::DefaultPtr()
 	{
-		return CallbackDeleter::MemAndCB();
+		return CallbackDeleterMemPtr();
 	}
 
-	inline void CallbackDeleter::DisposePtr(const MemAndCB &memAndCB)
+	inline void CallbackDeleter::DisposePtr(const CallbackDeleterMemPtr &memAndCB)
 	{
 		if (memAndCB.m_mem)
 			memAndCB.m_cb(memAndCB.m_mem);
 	}
 
-	inline void *CallbackDeleter::GetMem(const MemAndCB &memAndCB)
+	inline void *CallbackDeleter::GetMem(const CallbackDeleterMemPtr &memAndCB)
 	{
 		return memAndCB.m_mem;
 	}

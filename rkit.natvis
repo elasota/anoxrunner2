@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AutoVisualizer xmlns="http://schemas.microsoft.com/vstudio/debugger/natvis/2010">
+	<Type Name="rkit::Span&lt;*&gt;">
+		<DisplayString>{{count = {m_count}}}</DisplayString>
+		<Expand>
+			<Item Name="[count]">m_count</Item>
+			<ArrayItems>
+				<Size>m_count</Size>
+				<ValuePointer>m_arr</ValuePointer>
+			</ArrayItems>
+		</Expand>
+	</Type>
+	<Type Name="rkit::Vector&lt;*&gt;">
+		<DisplayString>{{count = {m_count}}}</DisplayString>
+		<Expand>
+			<Item Name="[count]">m_count</Item>
+			<Item Name="[capacity]">m_capacity</Item>
+			<ArrayItems>
+				<Size>m_count</Size>
+				<ValuePointer>m_arr</ValuePointer>
+			</ArrayItems>
+		</Expand>
+	</Type>
+	<Type Name="rkit::BaseStringView&lt;unsigned char,*&gt;">
+		<DisplayString>{m_span.m_arr,s}</DisplayString>
+	</Type>
+	<Type Name="rkit::BaseStringView&lt;char,*&gt;">
+		<DisplayString>{m_span.m_arr,s}</DisplayString>
+	</Type>
+	<Type Name="rkit::BaseStringView&lt;char8_t,*&gt;">
+		<DisplayString>{m_span.m_arr,s}</DisplayString>
+	</Type>
+	<Type Name="rkit::BaseStringView&lt;wchar_t&gt;">
+		<DisplayString>{m_span.m_arr,su}</DisplayString>
+	</Type>
+	<Type Name="rkit::endian::SwappableNumber&lt;rkit::endian::LittleEndianHelper&lt;*&gt;&gt;">
+		<DisplayString>{*(($T1*)m_bytes.m_elements)}</DisplayString>
+	</Type>
+</AutoVisualizer>

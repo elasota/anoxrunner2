@@ -1295,7 +1295,10 @@ namespace rkit { namespace text {
 			return priv::ConvertToRawEncoding<uint8_t>(static_cast<uint8_t *>(outputChars), outMaxChars, outCharsEmitted, inputChars, inEncoding, inCharCount, unknownCharBehavior, unknownReplacementChar);
 
 		if (inEncoding == CharacterEncoding::kByte)
+		{
+			outCharsEmitted = 0;
 			return 0;
+		}
 
 		return priv::ConvertUnicode(outputChars, outEncoding, outMaxChars, outCharsEmitted, inputChars, inEncoding, inCharCount, unknownCharBehavior, unknownReplacementChar);
 	}

@@ -9,6 +9,7 @@
 #include <rkit/Core/StringView.h>
 #include <rkit/Core/Vector.h>
 
+#include "AutoLowerString.h"
 #include "DeflateDecompressStream.h"
 
 namespace rgame::afs
@@ -95,20 +96,6 @@ namespace rgame::zip
 
 namespace rgame
 {
-	class AutoLowerStringView
-	{
-	public:
-		AutoLowerStringView() = delete;
-		explicit AutoLowerStringView(rkit::ByteStringView str);
-
-		rkit::HashValue_t ComputeHash(rkit::HashValue_t baseHash) const;
-
-		bool operator==(rkit::ByteStringView other) const;
-
-	private:
-		rkit::ByteStringView m_str;
-	};
-
 	class AnoxFSNormalizedName
 	{
 	public:
@@ -165,8 +152,17 @@ namespace rgame
 
 		const AnoxFSDirectory::FileItem *FindFile(rkit::ByteStringView path) const;
 
+		bool EnumerateDirectory(rkit::ByteStringView path, const DirectoryEnumerator &enumerator) const;
+
 	private:
-		static const AnoxFSDirectory::FileItem *FindFileInDirectory(const AnoxFSDirectory *dir, rkit::ByteStringView path);
+		struct FindInDirectoryResult
+		{
+			const AnoxFSDirectory *m_dir = nullptr;
+			size_t m_index = 0;
+			bool m_isDirectory = false;
+		};
+
+		static rkit::Optional<FindInDirectoryResult> FindItemInDirectory(const AnoxFSDirectory *dir, rkit::ByteStringView path);
 
 		template<class TInserter>
 		static void InsertItemRecursive(AnoxFSDirectory &dir, rkit::ByteStringView name, rkit::ByteStringView normalizedName, size_t depth, const TInserter &insert);
@@ -207,61 +203,8 @@ namespace rgame
 	};
 }
 
-namespace rkit
-{
-	template<>
-	class Hasher<rgame::AutoLowerStringView>
-	{
-	public:
-		static HashValue_t ComputeHash(HashValue_t baseHash, const rgame::AutoLowerStringView &value);
-		static HashValue_t ComputeHash(HashValue_t baseHash, const Span<const rgame::AutoLowerStringView> &values);
-	};
-}
-
 namespace rgame
 {
-	AutoLowerStringView::AutoLowerStringView(rkit::ByteStringView str)
-		: m_str(str)
-	{
-	}
-
-	rkit::HashValue_t AutoLowerStringView::ComputeHash(rkit::HashValue_t hash) const
-	{
-		for (uint8_t ch : m_str)
-		{
-			if (ch >= 'A' && ch <= 'Z')
-				ch = ch - 'A' + 'a';
-
-			hash = rkit::Hasher<uint8_t>::ComputeHash(hash, ch);
-		}
-
-		return hash;
-	}
-
-	bool AutoLowerStringView::operator==(rkit::ByteStringView other) const
-	{
-		const size_t length = m_str.Length();
-
-		if (other.Length() != length)
-			return false;
-
-		const uint8_t *thisCh = m_str.GetChars();
-		const uint8_t *otherCh = other.GetChars();
-
-		for (size_t i = 0; i < length; i++)
-		{
-			uint8_t ch = thisCh[i];
-
-			if (ch >= 'A' && ch <= 'Z')
-				ch = ch - 'A' + 'a';
-
-			if (ch != otherCh[i])
-				return false;
-		}
-
-		return true;
-	}
-
 	AnoxFSNormalizedName::AnoxFSNormalizedName(rkit::ByteString name, rkit::ByteString normalizedName)
 		: m_unnormalizedName(std::move(name))
 		, m_normalizedName(normalizedName)
@@ -441,11 +384,42 @@ namespace rgame
 
 	const AnoxFSDirectory::FileItem *AnoxFileSystemBase::FindFile(rkit::ByteStringView path) const
 	{
-		return FindFileInDirectory(&m_rootDirectory, path);
+		rkit::Optional<FindInDirectoryResult> findResultOpt = FindItemInDirectory(&m_rootDirectory, path);
+		if (!findResultOpt.IsSet())
+			return nullptr;
+
+		const FindInDirectoryResult &findResult = findResultOpt.Get();
+		if (findResult.m_isDirectory)
+			return nullptr;
+
+		return &findResult.m_dir->m_files[findResult.m_index];
 	}
 
-	const AnoxFSDirectory::FileItem *AnoxFileSystemBase::FindFileInDirectory(const AnoxFSDirectory *dir, rkit::ByteStringView path)
+	bool AnoxFileSystemBase::EnumerateDirectory(rkit::ByteStringView path, const DirectoryEnumerator &enumerator) const
 	{
+		rkit::Optional<FindInDirectoryResult> findResultOpt = FindItemInDirectory(&m_rootDirectory, path);
+		if (!findResultOpt.IsSet())
+			return false;
+
+		const FindInDirectoryResult &findResult = findResultOpt.Get();
+		if (!findResult.m_isDirectory)
+			return false;
+
+		const AnoxFSDirectory &dir = *findResult.m_dir->m_directories[findResult.m_index].m_directory;
+
+		for (const AnoxFSDirectory::FileItem &item : dir.m_files)
+			enumerator.m_enumerateItem(enumerator.m_userdata, item.m_name.GetNormalizedName(), false);
+
+		for (const AnoxFSDirectory::DirectoryItem &item : dir.m_directories)
+			enumerator.m_enumerateItem(enumerator.m_userdata, item.m_name.GetNormalizedName(), true);
+
+		return true;
+	}
+
+	rkit::Optional<AnoxFileSystemBase::FindInDirectoryResult> AnoxFileSystemBase::FindItemInDirectory(const AnoxFSDirectory *dir, rkit::ByteStringView path)
+	{
+		using ResultType_t = rkit::Optional<AnoxFileSystemBase::FindInDirectoryResult>;
+
 		for (;;)
 		{
 			size_t partLength = 0;
@@ -462,7 +436,7 @@ namespace rgame
 			}
 
 			const rkit::ByteStringView partialPath = path.SubString(0, partLength);
-			const bool shouldBeDirectory = (partLength != path.Length());
+			const bool isLastItem = (partLength == path.Length());
 
 			rkit::HashMap<rkit::ByteStringView, AnoxFSDirectory::LookupItem>::ConstIterator_t it;
 			if (isNormalized)
@@ -471,19 +445,27 @@ namespace rgame
 				it = dir->m_lookup.Find(AutoLowerStringView(partialPath));
 
 			if (it == dir->m_lookup.end())
-				return nullptr;
+				return ResultType_t();
 
 			const AnoxFSDirectory::LookupItem &lookupItem = it.Value();
-			if (lookupItem.m_isDirectory != shouldBeDirectory)
-				return nullptr;
 
-			if (shouldBeDirectory)
+			if (!isLastItem)
 			{
+				if (!lookupItem.m_isDirectory)
+					return ResultType_t();
+
 				dir = dir->m_directories[lookupItem.m_index].m_directory.Get();
 				path = path.SubString(partLength + 1);
 			}
 			else
-				return &dir->m_files[lookupItem.m_index];
+			{
+				AnoxFileSystemBase::FindInDirectoryResult result;
+				result.m_dir = dir;
+				result.m_index = lookupItem.m_index;
+				result.m_isDirectory = lookupItem.m_isDirectory;
+
+				return result;
+			}
 		}
 	}
 
@@ -651,6 +633,11 @@ namespace rgame
 		return true;
 	}
 
+	bool ZipFileSystem::EnumerateDirectoryInternal(rkit::ByteStringView path, const DirectoryEnumerator &enumerator) const
+	{
+		return Impl().EnumerateDirectory(path, enumerator);
+	}
+
 	rkit::CBUniquePtr<rkit::ISeekableReadStream> ZipFileSystem::OpenFileReadInternal(rkit::ByteStringView path)
 	{
 		return Impl().OpenFileRead(path);
@@ -743,6 +730,11 @@ namespace rgame
 		m_archiveSize = archiveSize;
 
 		return true;
+	}
+
+	bool DatFileSystem::EnumerateDirectoryInternal(rkit::ByteStringView path, const DirectoryEnumerator &enumerator) const
+	{
+		return Impl().EnumerateDirectory(path, enumerator);
 	}
 
 	rkit::CBUniquePtr<rkit::ISeekableReadStream> DatFileSystem::OpenFileReadInternal(rkit::ByteStringView path)

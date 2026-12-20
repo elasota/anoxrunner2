@@ -87,6 +87,10 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="CoreLibAssert.cpp" />
+    <ClCompile Include="CoreLibInitShutdown.cpp" />
+    <ClCompile Include="Coro2Thread.cpp" />
+    <ClCompile Include="Event_Win32.cpp" />
     <ClCompile Include="Format.cpp" />
     <ClCompile Include="MathFunctions.cpp" />
     <ClCompile Include="MiscFunctions.cpp" />
@@ -95,7 +99,9 @@
     <ClCompile Include="RangeLimitedReadStream.cpp" />
     <ClCompile Include="StringToFloat.cpp" />
     <ClCompile Include="StringToInt.cpp" />
+    <ClCompile Include="SystemGlobals_Win32.cpp" />
     <ClCompile Include="TextFunctions.cpp" />
+    <ClCompile Include="Thread_Win32.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ryu\ryu.vcxproj">
@@ -104,6 +110,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="MutexProtectedStream.h" />
+    <ClInclude Include="SystemGlobals_Win32.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -61,14 +61,16 @@ namespace rkit
 		void RelocateValue(size_t thisIndex, HashMapValueContainer<void> &other, size_t otherIndex);
 	};
 
-	template<class TTarget, class TOriginal>
+	template<class TTarget>
 	class DefaultElementConstructor
 	{
 	public:
 		static constexpr bool kMayThrow = false;
 
-		static void Construct(void *memory, TOriginal &&original) noexcept;
-		static void Assign(TTarget &target, TOriginal &&original) noexcept;
+		template<class TOriginal>
+		static void Construct(void *memory, TOriginal &&original);
+		template<class TOriginal>
+		static void Assign(TTarget &target, TOriginal &&original);
 	};
 
 	template<class TKey, class TValue>
@@ -223,11 +225,17 @@ namespace rkit
 
 		HashSet &operator=(HashSet<TKey, TSize> &&other) = default;
 
-		template<class TCandidateKey, class TKeyHasher = Hasher<TCandidateKey>, class TKeyConstructor = DefaultElementConstructor<TKey, std::remove_reference_t<TCandidateKey>>>
+		template<class TCandidateKey, class TKeyHasher = Hasher<TCandidateKey>, class TKeyConstructor = DefaultElementConstructor<TKey>>
 		void Add(TCandidateKey &&key);
+
+		template<class TCandidateKey, class TKeyConstructor = DefaultElementConstructor<TKey>>
+		void AddPrehashed(HashValue_t hashValue, TCandidateKey &&key);
 
 		template<class TCandidateKey, class TKeyHasher = Hasher<TCandidateKey>>
 		bool Contains(const TCandidateKey &key) const;
+
+		template<class TCandidateKey>
+		bool ContainsPrehashed(HashValue_t hashValue, const TCandidateKey &key) const;
 	};
 
 	template<class TKey, class TValue, class TSize = uint32_t>
@@ -245,28 +253,28 @@ namespace rkit
 
 		HashMap &operator=(HashMap<TKey, TValue, TSize> &&other) = default;
 
-		template<class TCandidateKey, class TCandidateValue, class TKeyHasher = Hasher<TCandidateKey>, class TKeyConstructor = DefaultElementConstructor<TKey, TCandidateKey>, class TValueConstructor = DefaultElementConstructor<TValue, TCandidateValue>>
+		template<class TCandidateKey, class TCandidateValue, class TKeyHasher = Hasher<TCandidateKey>, class TKeyConstructor = DefaultElementConstructor<TKey>, class TValueConstructor = DefaultElementConstructor<TValue>>
 		bool Set(TCandidateKey &&key, TCandidateValue &&value);
 
-		template<class TCandidateKey, class TCandidateValue, class TKeyHasher = Hasher<TCandidateKey>, class TKeyConstructor = DefaultElementConstructor<TKey, TCandidateKey>, class TValueConstructor = DefaultElementConstructor<TValue, TCandidateValue>>
+		template<class TCandidateKey, class TCandidateValue, class TKeyHasher = Hasher<TCandidateKey>, class TKeyConstructor = DefaultElementConstructor<TKey>, class TValueConstructor = DefaultElementConstructor<TValue>>
 		bool SetAndGetIterator(Iterator_t &outIterator, TCandidateKey &&key, TCandidateValue &&value);
 
-		template<class TCandidateKey, class TCandidateValue, class TKeyHasher = Hasher<TCandidateKey>, class TKeyConstructor = DefaultElementConstructor<TKey, TCandidateKey>, class TValueConstructor = DefaultElementConstructor<TValue, TCandidateValue>>
+		template<class TCandidateKey, class TCandidateValue, class TKeyHasher = Hasher<TCandidateKey>, class TKeyConstructor = DefaultElementConstructor<TKey>, class TValueConstructor = DefaultElementConstructor<TValue>>
 		bool SetAndReplaceKey(TCandidateKey &&key, TCandidateValue &&value);
 
-		template<class TCandidateKey, class TCandidateValue, class TKeyHasher = Hasher<TCandidateKey>, class TKeyConstructor = DefaultElementConstructor<TKey, TCandidateKey>, class TValueConstructor = DefaultElementConstructor<TValue, TCandidateValue>>
+		template<class TCandidateKey, class TCandidateValue, class TKeyHasher = Hasher<TCandidateKey>, class TKeyConstructor = DefaultElementConstructor<TKey>, class TValueConstructor = DefaultElementConstructor<TValue>>
 		bool SetAndReplaceKeyAndGetIterator(Iterator_t &outIterator, TCandidateKey &&key, TCandidateValue &&value);
 
-		template<class TCandidateKey, class TCandidateValue, class TKeyConstructor = DefaultElementConstructor<TKey, TCandidateKey>, class TValueConstructor = DefaultElementConstructor<TValue, TCandidateValue>>
+		template<class TCandidateKey, class TCandidateValue, class TKeyConstructor = DefaultElementConstructor<TKey>, class TValueConstructor = DefaultElementConstructor<TValue>>
 		bool SetPrehashed(HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value);
 
-		template<class TCandidateKey, class TCandidateValue, class TKeyConstructor = DefaultElementConstructor<TKey, TCandidateKey>, class TValueConstructor = DefaultElementConstructor<TValue, TCandidateValue>>
+		template<class TCandidateKey, class TCandidateValue, class TKeyConstructor = DefaultElementConstructor<TKey>, class TValueConstructor = DefaultElementConstructor<TValue>>
 		bool SetAndGetIteratorPrehashed(Iterator_t &outIterator, HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value);
 
-		template<class TCandidateKey, class TCandidateValue, class TKeyConstructor = DefaultElementConstructor<TKey, TCandidateKey>, class TValueConstructor = DefaultElementConstructor<TValue, TCandidateValue>>
+		template<class TCandidateKey, class TCandidateValue, class TKeyConstructor = DefaultElementConstructor<TKey>, class TValueConstructor = DefaultElementConstructor<TValue>>
 		bool SetAndReplaceKeyPrehashed(HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value);
 
-		template<class TCandidateKey, class TCandidateValue, class TKeyConstructor = DefaultElementConstructor<TKey, TCandidateKey>, class TValueConstructor = DefaultElementConstructor<TValue, TCandidateValue>>
+		template<class TCandidateKey, class TCandidateValue, class TKeyConstructor = DefaultElementConstructor<TKey>, class TValueConstructor = DefaultElementConstructor<TValue>>
 		bool SetAndReplaceKeyAndGetIteratorPrehashed(Iterator_t &outIterator, HashValue_t hash, TCandidateKey &&key, TCandidateValue &&value);
 
 		HashMapIterator<TKey, TValue, TSize> begin();
@@ -967,7 +975,13 @@ template<class TCandidateKey, class THasher, class TKeyConstructor>
 void rkit::HashSet<TKey, TSize>::Add(TCandidateKey &&key)
 {
 	HashValue_t hash = THasher::ComputeHash(0, key);
+	AddPrehashed<TCandidateKey, TKeyConstructor>(hash, std::forward<TCandidateKey>(key));
+}
 
+template<class TKey, class TSize>
+template<class TCandidateKey, class TKeyConstructor>
+void rkit::HashSet<TKey, TSize>::AddPrehashed(HashValue_t hash, TCandidateKey &&key)
+{
 	TSize position = 0;
 	if (this->FindKeyPosition<TCandidateKey>(hash, key, position))
 		return;
@@ -980,7 +994,7 @@ void rkit::HashSet<TKey, TSize>::Add(TCandidateKey &&key)
 		try
 		{
 #endif
-			TKeyConstructor::Construct(this->m_keys + position, std::forward<TKey>(key));
+			TKeyConstructor::Construct(this->m_keys + position, std::forward<TCandidateKey>(key));
 #if !!RKIT_EXCEPTIONS
 		}
 		catch
@@ -991,7 +1005,7 @@ void rkit::HashSet<TKey, TSize>::Add(TCandidateKey &&key)
 #endif
 	}
 	else
-		TKeyConstructor::Construct(this->m_keys + position, std::forward<TKey>(key));
+		TKeyConstructor::Construct(this->m_keys + position, std::forward<TCandidateKey>(key));
 }
 
 template<class TKey, class TSize>
@@ -1000,6 +1014,13 @@ bool rkit::HashSet<TKey, TSize>::Contains(const TCandidateKey &key) const
 {
 	HashValue_t hash = THasher::ComputeHash(0, key);
 
+	return ContainsPrehashed(hash, key);
+}
+
+template<class TKey, class TSize>
+template<class TCandidateKey>
+bool rkit::HashSet<TKey, TSize>::ContainsPrehashed(HashValue_t hash, const TCandidateKey &key) const
+{
 	TSize position = 0;
 	return this->FindKeyPosition<TCandidateKey>(hash, key, position);
 }
@@ -1232,14 +1253,16 @@ void rkit::HashMap<TKey, TValue, TSize>::RemoveAtAndInvalidateIterator(const Has
 	this->RemoveEntryAtPosition(it.m_offset);
 }
 
-template<class TTarget, class TOriginal>
-void rkit::DefaultElementConstructor<TTarget, TOriginal>::Construct(void *memory, TOriginal &&original) noexcept
+template<class TTarget>
+template<class TOriginal>
+void rkit::DefaultElementConstructor<TTarget>::Construct(void *memory, TOriginal &&original)
 {
 	new (memory) TTarget(std::forward<TOriginal>(original));
 }
 
-template<class TTarget, class TOriginal>
-void rkit::DefaultElementConstructor<TTarget, TOriginal>::Assign(TTarget &target, TOriginal &&original) noexcept
+template<class TTarget>
+template<class TOriginal>
+void rkit::DefaultElementConstructor<TTarget>::Assign(TTarget &target, TOriginal &&original)
 {
 	target = std::forward<TOriginal>(original);
 }

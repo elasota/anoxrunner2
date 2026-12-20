@@ -56,6 +56,17 @@
 #define RKIT_DLLIMPORT_API
 #endif
 
+
+#if RKIT_CORELIB_DLL != 0
+#	ifdef RKIT_CORELIB_INTERNAL
+#		define RKIT_CORELIB_API RKIT_DLLEXPORT_API
+#	else
+#		define RKIT_CORELIB_API RKIT_DLLIMPORT_API
+#	endif
+#else
+#	define RKIT_CORELIB_API
+#endif
+
 #define RKIT_RESULT_BEHAVIOR_FATAL 2
 #define RKIT_RESULT_BEHAVIOR_EXCEPTION 3
 
@@ -70,13 +81,15 @@
 #define RKIT_SIMD_MAX_WIDTH_BYTES	(RKIT_SIMD_MAX_WIDTH_BITS / 8)
 
 #ifdef __STDCPP_DEFAULT_NEW_ALIGNMENT__
-namespace rkit { namespace mem {
-	constexpr size_t kDefaultAllocAlignment = __STDCPP_DEFAULT_NEW_ALIGNMENT__;
-} }
+namespace rkit::mem
+{
+	static constexpr size_t kDefaultAllocAlignment = __STDCPP_DEFAULT_NEW_ALIGNMENT__;
+}
 #else
-namespace rkit { namespace mem {
-	constexpr size_t kDefaultAllocAlignment = RKIT_SIMD_ALIGNMENT;
-} }
+namespace rkit::mem
+{
+	static constexpr size_t kDefaultAllocAlignment = RKIT_SIMD_ALIGNMENT;
+}
 #endif
 
 namespace rkit

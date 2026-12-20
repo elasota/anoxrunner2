@@ -15,6 +15,7 @@ namespace rgame
 		static rkit::UniquePtr<IFileSystem> Create(rkit::UniquePtr<rkit::ISeekableReadStream> archiveStream);
 
 	protected:
+		bool EnumerateDirectoryInternal(rkit::ByteStringView path, const DirectoryEnumerator &enumerator) const override;
 		rkit::CBUniquePtr<rkit::ISeekableReadStream> OpenFileReadInternal(rkit::ByteStringView path) override;
 	};
 
@@ -24,6 +25,7 @@ namespace rgame
 		static rkit::UniquePtr<IFileSystem> Create(rkit::UniquePtr<rkit::ISeekableReadStream> archiveStream);
 
 	protected:
+		bool EnumerateDirectoryInternal(rkit::ByteStringView path, const DirectoryEnumerator &enumerator) const override;
 		rkit::CBUniquePtr<rkit::ISeekableReadStream> OpenFileReadInternal(rkit::ByteStringView path) override;
 	};
 }

@@ -99,12 +99,24 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Assert_Win32.cpp" />
+    <ClCompile Include="AsyncFileLoader_Threaded.cpp" />
+    <ClCompile Include="AutoLowerString.cpp" />
     <ClCompile Include="Boot.cpp" />
     <ClCompile Include="CommandLine.cpp" />
+    <ClCompile Include="Console.cpp" />
     <ClCompile Include="ConvUtil_Win32.cpp" />
     <ClCompile Include="DeflateDecompressStream.cpp" />
+    <ClCompile Include="Error_Win32.cpp" />
+    <ClCompile Include="Error_Win32.h" />
+    <ClCompile Include="FakeCoroThread.cpp" />
+    <ClCompile Include="FatalError.cpp" />
+    <ClCompile Include="FileBlob.cpp" />
+    <ClCompile Include="FileCache.cpp" />
     <ClCompile Include="FileSystem.cpp" />
     <ClCompile Include="FileSystem_Win32.cpp" />
+    <ClCompile Include="GameMain.cpp" />
+    <ClCompile Include="GameThread.cpp" />
+    <ClCompile Include="GraphicsSubsystem_SDL.cpp" />
     <ClCompile Include="Log.cpp" />
     <ClCompile Include="Main_SDL.cpp" />
     <ClCompile Include="Mem.cpp" />
@@ -116,16 +128,23 @@
   <ItemGroup>
     <ClInclude Include="..\include\rkit\Core\Algorithm.h" />
     <ClInclude Include="..\include\rkit\Core\Atomic.h" />
+    <ClInclude Include="..\include\rkit\Core\CallbackDeleterMemPtr.h" />
     <ClInclude Include="..\include\rkit\Core\CharacterEncoding.h" />
     <ClInclude Include="..\include\rkit\Core\CharacterEncodingValidator.h" />
     <ClInclude Include="..\include\rkit\Core\CharCompare.h" />
     <ClInclude Include="..\include\rkit\Core\CoreDefs.h" />
     <ClInclude Include="..\include\rkit\Core\CoreLib.h" />
     <ClInclude Include="..\include\rkit\Core\CoreProtos.h" />
+    <ClInclude Include="..\include\rkit\Core\CoroFinalizer.h" />
+    <ClInclude Include="..\include\rkit\Core\CoroThread.h" />
+    <ClInclude Include="..\include\rkit\Core\Coroutine.h" />
+    <ClInclude Include="..\include\rkit\Core\Endian.h" />
     <ClInclude Include="..\include\rkit\Core\Event.h" />
+    <ClInclude Include="..\include\rkit\Core\Exception.h" />
     <ClInclude Include="..\include\rkit\Core\Format.h" />
     <ClInclude Include="..\include\rkit\Core\FormatProtos.h" />
     <ClInclude Include="..\include\rkit\Core\Formatter.h" />
+    <ClInclude Include="..\include\rkit\Core\Future.h" />
     <ClInclude Include="..\include\rkit\Core\Hasher.h" />
     <ClInclude Include="..\include\rkit\Core\HashTable.h" />
     <ClInclude Include="..\include\rkit\Core\HashValue.h" />
@@ -139,6 +158,7 @@
     <ClInclude Include="..\include\rkit\Core\Optional.h" />
     <ClInclude Include="..\include\rkit\Core\Platform.h" />
     <ClInclude Include="..\include\rkit\Core\QuickSort.h" />
+    <ClInclude Include="..\include\rkit\Core\RefCounted.h" />
     <ClInclude Include="..\include\rkit\Core\RKitAssert.h" />
     <ClInclude Include="..\include\rkit\Core\SmoothSort.h" />
     <ClInclude Include="..\include\rkit\Core\Span.h" />
@@ -147,19 +167,34 @@
     <ClInclude Include="..\include\rkit\Core\String.h" />
     <ClInclude Include="..\include\rkit\Core\StringUtil.h" />
     <ClInclude Include="..\include\rkit\Core\StringView.h" />
+    <ClInclude Include="..\include\rkit\Core\Thread.h" />
     <ClInclude Include="..\include\rkit\Core\Timestamp.h" />
     <ClInclude Include="..\include\rkit\Core\TypeList.h" />
     <ClInclude Include="..\include\rkit\Core\TypeTraits.h" />
     <ClInclude Include="..\include\rkit\Core\TypeTuple.h" />
     <ClInclude Include="..\include\rkit\Core\UniquePtr.h" />
     <ClInclude Include="..\include\rkit\Core\Vector.h" />
+    <ClInclude Include="AsyncFileLoader.h" />
+    <ClInclude Include="AutoLowerString.h" />
+    <ClInclude Include="CIString.h" />
     <ClInclude Include="CommandLine.h" />
+    <ClInclude Include="Console.h" />
+    <ClInclude Include="Error.h" />
+    <ClInclude Include="FakeCoroThread.h" />
+    <ClInclude Include="FileBlob.h" />
+    <ClInclude Include="FileCache.h" />
     <ClInclude Include="FileSystem.h" />
+    <ClInclude Include="GameMain.h" />
+    <ClInclude Include="GameThread.h" />
+    <ClInclude Include="GraphicsSubsystem.h" />
     <ClInclude Include="Log.h" />
     <ClInclude Include="Main.h" />
     <ClInclude Include="PathUtils.h" />
     <ClInclude Include="SingletonManager.h" />
     <ClInclude Include="ZipFileSystem.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\include\rkit\Core\Memory.inl" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

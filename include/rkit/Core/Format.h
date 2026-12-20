@@ -181,6 +181,11 @@ namespace rkit
 	{
 		::rkit::text::FormatUtf8String(writer, fmt.GetChars(), fmt.Length(), paramList.Ptr(), paramList.Count());
 	}
+
+	inline void FormatString(IFormatStringWriter<uint8_t> &writer, const ByteStringView &fmt, const FormatParameterList<uint8_t> &paramList)
+	{
+		::rkit::text::FormatByteString(writer, fmt.GetChars(), fmt.Length(), paramList.Ptr(), paramList.Count());
+	}
 }
 
 namespace rkit::priv

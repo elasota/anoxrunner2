@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include <exception>
 
+#include "Error.h"
+#include "Error_Win32.h"
+
 namespace rkit
 {
 	void *AllocateMemory(size_t size)
@@ -20,7 +23,6 @@ namespace rkit
 
 	void OutOfMemory()
 	{
-		::MessageBoxW(nullptr, L"Fatal error: Out of memory", L"Out of memory", MB_OK);
-		std::terminate();
+		rgame::FatalError_Win32(L"Fatal error", L"Out of memory");
 	}
 }

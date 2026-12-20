@@ -212,4 +212,9 @@ namespace rkit::text
 	{
 		FormatStringImpl(writer, StringView(fmtChars, numFmtChars), ConstSpan<FormatParameter<Utf8Char_t>>(fmtParameters, numFmtParameters));
 	}
+
+	void RKIT_CORELIB_API FormatByteString(IFormatStringWriter<uint8_t> &writer, const uint8_t *fmtChars, size_t numFmtChars, const FormatParameter<uint8_t> *fmtParameters, size_t numFmtParameters)
+	{
+		FormatStringImpl(writer, ByteStringView(fmtChars, numFmtChars), ConstSpan<FormatParameter<uint8_t>>(fmtParameters, numFmtParameters));
+	}
 }

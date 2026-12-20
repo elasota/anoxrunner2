@@ -11,5 +11,8 @@ namespace rgame
 		Continue,
 	};
 
+	void PreBootProgram();
 	ProgramState BootProgram(rkit::Span<const rkit::StringView> args);
+	ProgramState RunProgramFrame();
+	void ShutdownProgram();
 }

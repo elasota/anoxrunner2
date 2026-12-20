@@ -1,7 +1,9 @@
 #pragma once
 
 #include "CoreDefs.h"
+#include "CoreProtos.h"
 #include "NoCopy.h"
+#include "CallbackDeleterMemPtr.h"
 
 #include <atomic>
 
@@ -11,12 +13,12 @@ namespace rkit
 	{
 		struct RefCountedInstantiator
 		{
-			static void InitRefCounted(RefCounted &refCounted, const SimpleObjectAllocation<RefCounted> &alloc);
+			static void InitRefCounted(RefCounted &refCounted, const CallbackDeleterMemPtr &deleter);
 			static RefCountedTracker *GetTrackerFromObject(RefCounted *obj);
 		};
 	}
 
-	struct RefCountedTracker : public NoCopy
+	class RefCountedTracker : public NoCopy
 	{
 	public:
 		typedef size_t RefCount_t;
@@ -52,9 +54,9 @@ namespace rkit
 		RefCount_t RCTrackerRefCount() const;
 
 	private:
-		void InitRefCounted(const SimpleObjectAllocation<RefCounted> &alloc);
+		void InitRefCounted(const CallbackDeleterMemPtr &alloc);
 
-		SimpleObjectAllocation<RefCounted> m_allocation;
+		CallbackDeleterMemPtr m_allocation;
 	};
 
 	enum class RCPtrMoveTag
@@ -109,7 +111,7 @@ namespace rkit
 		friend class TypelessRCPtr;
 
 		RCPtr();
-		explicit RCPtr(std::nullptr_t);
+		RCPtr(std::nullptr_t);
 		explicit RCPtr(T *ptr);
 		explicit RCPtr(T *ptr, RefCountedTracker *tracker);
 		explicit RCPtr(RCPtrMoveTag, T *ptr, RefCountedTracker *tracker);
@@ -185,34 +187,28 @@ namespace rkit
 	RKIT_NODISCARD RCPtr<TType> NewRC(TArgs&& ...args);
 
 	template<class TType, class... TArgs>
-	RKIT_NODISCARD RCPtr<TType> NewRCWithAlloc(IMallocDriver *alloc, TArgs&& ...args);
+	RKIT_NODISCARD RCPtr<TType> NewRCWithAlloc(ICallbackMemAllocator& alloc, TArgs&& ...args);
 
 	template<class TType>
-	RKIT_NODISCARD RCPtr<TType> NewRC();
+	RKIT_NODISCARD RCPtr<TType> MakeRCWithAlloc(ICallbackMemAllocator &alloc, CBUniquePtr<TType> &&uniquePtr);
 
 	template<class TType>
-	RKIT_NODISCARD RCPtr<TType> MakeRC(UniquePtr<TType> &&uniquePtr);
+	RKIT_NODISCARD RCPtr<TType> MakeRC(CBUniquePtr<TType> &&uniquePtr);
 
 	template<class T>
-	RKIT_NODISCARD UniquePtr<T> RCPtrToUniquePtr(RCPtr<T> rcPtr);
+	RKIT_NODISCARD CBUniquePtr<T> RCPtrToUniquePtr(RCPtr<T> rcPtr);
 }
 
-#include "Drivers.h"
-#include "MallocDriver.h"
-#include "Result.h"
 #include "UniquePtr.h"
+#include "NewDelete.h"
 
 #include <utility>
 
 namespace rkit::priv
 {
-	struct UniquePtrRCPtrMallocWrapper : public IMallocDriver
+	struct UniquePtrRCPtrWrapperCallbackDeleter
 	{
-		void *InternalAlloc(size_t size) override;
-		void *InternalRealloc(void *ptr, size_t size) override;
-		void InternalFree(void *ptr) override;
-
-		static UniquePtrRCPtrMallocWrapper ms_instance;
+		static void DeleteMem(void *mem);
 	};
 
 	template<class T>
@@ -222,16 +218,15 @@ namespace rkit::priv
 		UniquePtrTracker() = delete;
 		UniquePtrTracker(UniquePtr<T> &&object);
 
-		void SetSelf(const SimpleObjectAllocation<UniquePtrTracker<T>> &self);
+		void SetSelfMemPtr(const CallbackDeleterMemPtr &selfMem);
 
 		void RCTrackerZero() override;
 
 	private:
-
-		void InitRefCounted(const SimpleObjectAllocation<RefCounted> &alloc);
+		void InitRefCounted(const CallbackDeleterMemPtr &alloc);
 
 		UniquePtr<T> m_object;
-		SimpleObjectAllocation<UniquePtrTracker<T>> m_self;
+		CallbackDeleterMemPtr m_selfMemPtr;
 	};
 
 	template<class T>
@@ -242,41 +237,21 @@ namespace rkit::priv
 	}
 
 	template<class T>
-	void UniquePtrTracker<T>::SetSelf(const SimpleObjectAllocation<UniquePtrTracker<T>> &self)
+	void UniquePtrTracker<T>::SetSelfMemPtr(const CallbackDeleterMemPtr &selfMem)
 	{
-		m_self = self;
+		m_selfMemPtr = selfMem;
 	}
 
 	template<class T>
 	void UniquePtrTracker<T>::RCTrackerZero()
 	{
-		rkit::SafeDelete(m_self);
+		CallbackDeleter::DisposePtr(m_selfMemPtr);
 	}
 
-	inline void *UniquePtrRCPtrMallocWrapper::InternalAlloc(size_t size)
-	{
-		RKIT_ASSERT(false);
-		return nullptr;
-	}
-
-	inline void *UniquePtrRCPtrMallocWrapper::InternalRealloc(void *ptr, size_t size)
-	{
-		if (size == 0)
-		{
-			InternalFree(ptr);
-			return nullptr;
-		}
-
-		RKIT_ASSERT(false);
-		return nullptr;
-	}
-
-	inline void UniquePtrRCPtrMallocWrapper::InternalFree(void *ptr)
+	inline void UniquePtrRCPtrWrapperCallbackDeleter::DeleteMem(void *ptr)
 	{
 		static_cast<RefCountedTracker *>(ptr)->RCTrackerDecRef();
 	}
-
-	inline UniquePtrRCPtrMallocWrapper UniquePtrRCPtrMallocWrapper::ms_instance;
 }
 
 namespace rkit
@@ -325,14 +300,10 @@ namespace rkit
 
 	inline void RefCounted::RCTrackerZero()
 	{
-		SimpleObjectAllocation<RefCounted> allocation = m_allocation;
+		CallbackDeleterMemPtr allocation = m_allocation;
 
-		rkit::IMallocDriver *alloc = allocation.m_alloc;
-		void *mem = allocation.m_mem;
-		RefCounted *obj = allocation.m_obj;
-
-		obj->~RefCounted();
-		alloc->Free(mem);
+		this->~RefCounted();
+		CallbackDeleter::DisposePtr(allocation);
 	}
 
 	inline RefCounted::RefCount_t RefCounted::RCTrackerRefCount() const
@@ -343,12 +314,11 @@ namespace rkit
 	inline RefCounted::RefCounted()
 		: RefCountedTracker(0)
 	{
-		m_allocation.Clear();
 	}
 
-	inline void RefCounted::InitRefCounted(const SimpleObjectAllocation<RefCounted> &alloc)
+	inline void RefCounted::InitRefCounted(const CallbackDeleterMemPtr &memPtr)
 	{
-		m_allocation = alloc;
+		m_allocation = memPtr;
 	}
 
 	template<class T>
@@ -837,22 +807,17 @@ namespace rkit
 	}
 
 	template<class TType, class... TArgs>
-	inline RCPtr<TType> NewRCWithAlloc(IMallocDriver *alloc, TArgs&& ...args)
+	inline RCPtr<TType> NewRCWithAlloc(ICallbackMemAllocator& alloc, TArgs&& ...args)
 	{
-		void *mem = alloc->Alloc(priv::NewSizeAlignResolver<TType>::GetSize());
-		if (!mem)
-			RKIT_THROW(ResultCode::kOutOfMemory);
+		CallbackDeleterMemPtr memPtr = alloc.AllocateMemory(priv::NewSizeAlignResolver<TType>::GetSize());
+		if (!CallbackDeleter::IsPtrValid(memPtr))
+			alloc.OutOfMemory();
 
-		TType *obj = new (mem) TType(std::forward<TArgs>(args)...);
+		TType *obj = new (CallbackDeleter::GetMem(memPtr)) TType(std::forward<TArgs>(args)...);
 
 		RefCounted *refCounted = obj;
 
-		SimpleObjectAllocation<RefCounted> allocation;
-		allocation.m_alloc = alloc;
-		allocation.m_mem = mem;
-		allocation.m_obj = refCounted;
-
-		priv::RefCountedInstantiator::InitRefCounted(*refCounted, allocation);
+		priv::RefCountedInstantiator::InitRefCounted(*refCounted, memPtr);
 		RefCountedTracker *tracker = priv::RefCountedInstantiator::GetTrackerFromObject(refCounted);
 
 		return RCPtr<TType>(obj, tracker);
@@ -861,55 +826,36 @@ namespace rkit
 	template<class TType, class... TArgs>
 	inline RCPtr<TType> NewRC(TArgs&& ...args)
 	{
-		return NewRCWithAlloc<TType, TArgs...>(GetDrivers().m_mallocDriver.Get(), std::forward<TArgs>(args)...);
+		return NewRCWithAlloc<TType, TArgs...>(DefaultMemAllocator::GetCBInstance(), std::forward<TArgs>(args)...);
 	}
 
 	template<class TType>
-	RCPtr<TType> NewRCWithAlloc(IMallocDriver *alloc)
+	RCPtr<TType> MakeRC(CBUniquePtr<TType> &&uniquePtr)
 	{
-		void *mem = alloc->Alloc(priv::NewSizeAlignResolver<TType>::GetSize());
-		if (!mem)
-			RKIT_THROW(ResultCode::kOutOfMemory);
-
-		TType *obj = new (mem) TType();
-
-		RefCounted *refCounted = obj;
-
-		SimpleObjectAllocation<RefCounted> allocation;
-		allocation.m_alloc = alloc;
-		allocation.m_mem = mem;
-		allocation.m_obj = refCounted;
-
-		priv::RefCountedInstantiator::InitRefCounted(*refCounted, allocation);
-		RefCountedTracker *tracker = priv::RefCountedInstantiator::GetTrackerFromObject(refCounted);
-
-		return RCPtr<TType>(obj, tracker);
+		return MakeRCWithAlloc<TType>(DefaultMemAllocator::GetCBInstance(), std::move(uniquePtr));
 	}
 
 	template<class TType>
-	RCPtr<TType> NewRC()
-	{
-		return NewRCWithAlloc<TType>(GetDrivers().m_mallocDriver.Get());
-	}
-
-	template<class TType>
-	RCPtr<TType> MakeRC(UniquePtr<TType> &&uniquePtr)
+	RCPtr<TType> MakeRCWithAlloc(ICallbackMemAllocator& alloc, CBUniquePtr<TType> &&uniquePtr)
 	{
 		TType *object = uniquePtr.Get();
 
 		if (object == nullptr)
 			return RCPtr<TType>();
 
-		UniquePtr<priv::UniquePtrTracker<TType>> tracker = New<priv::UniquePtrTracker<TType>>(std::move(uniquePtr));
+		UniquePtr<priv::UniquePtrTracker<TType>> trackerUPtr = NewWithAlloc<priv::UniquePtrTracker<TType>, CallbackDeleter>(alloc, std::move(uniquePtr));
 
-		SimpleObjectAllocation<priv::UniquePtrTracker<TType>> trackerAllocation = tracker.Detach();
-		trackerAllocation.m_obj->SetSelf(trackerAllocation);
+		priv::UniquePtrTracker<TType> *trackerObj = trackerUPtr.Get();
+		CallbackDeleterMemPtr trackerAllocation = trackerUPtr.GetMem();
+		trackerUPtr.Detach();
 
-		return RCPtr<TType>(object, trackerAllocation.m_obj);
+		trackerObj->SetSelfMemPtr(trackerAllocation);
+
+		return RCPtr<TType>(object, trackerObj);
 	}
 
 	template<class T>
-	UniquePtr<T> RCPtrToUniquePtr(RCPtr<T> rcPtr)
+	CBUniquePtr<T> RCPtrToUniquePtr(RCPtr<T> rcPtr)
 	{
 		rkit::RefCountedTracker *tracker = nullptr;
 		T *obj = nullptr;
@@ -917,16 +863,20 @@ namespace rkit
 		rcPtr.Detach(obj, tracker);
 
 		if (!obj)
-			return UniquePtr<T>();
+			return CBUniquePtr<T>();
 
-		return UniquePtr<T>(obj, tracker, &priv::UniquePtrRCPtrMallocWrapper::ms_instance);
+		CallbackDeleterMemPtr memPtr;
+		memPtr.m_cb = priv::UniquePtrRCPtrWrapperCallbackDeleter::DeleteMem;
+		memPtr.m_mem = tracker;
+
+		return CBUniquePtr<T>(obj, memPtr);
 	}
 
 	namespace priv
 	{
-		inline void RefCountedInstantiator::InitRefCounted(RefCounted &refCounted, const SimpleObjectAllocation<RefCounted> &alloc)
+		inline void RefCountedInstantiator::InitRefCounted(RefCounted &refCounted, const CallbackDeleterMemPtr &memPtr)
 		{
-			refCounted.InitRefCounted(alloc);
+			refCounted.InitRefCounted(memPtr);
 		}
 
 		inline RefCountedTracker *RefCountedInstantiator::GetTrackerFromObject(RefCounted *obj)

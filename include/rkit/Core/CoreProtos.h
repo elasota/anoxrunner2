@@ -14,6 +14,7 @@ namespace rkit
 	class Optional;
 
 	class CallbackDeleter;
+	struct CallbackDeleterMemPtr;
 	class DefaultDeleter;
 	class DefaultMemAllocator;
 	struct ICallbackMemAllocator;
@@ -63,7 +64,12 @@ namespace rkit
 	template<class TChar>
 	struct IFormatStringWriter;
 
+	struct IEvent;
 	struct IMutex;
+	struct IThread;
+	struct IThreadContext;
+	enum class ThreadPriority;
+	class UniqueThreadRef;
 
 	template<class TImpl>
 	class Opaque;
@@ -72,8 +78,32 @@ namespace rkit
 	class OpaqueImplementation;
 
 	class OpaqueConstructor;
-}
 
+	class RefCounted;
+	class RefCountedTracker;
+	class WeakRefTracker;
+	template<class T>
+	class RCPtr;
+
+	struct IAssertHandler;
+	class ExceptionHandle;
+
+	class FutureBase;
+	template<class T>
+	class Future;
+
+	template<class T>
+	class Vector;
+
+	template<class T, size_t TSize>
+	class StaticArray;
+
+	template<class... TTypes>
+	class Tuple;
+
+	template<class TFirst, class TSecond>
+	class Pair;
+}
 
 namespace rkit::endian
 {
@@ -105,6 +135,39 @@ namespace rkit::endian
 	typedef SwappableNumber<LittleEndianHelper<float> > LittleFloat32_t;
 }
 
+namespace rkit::coro
+{
+	template<class TReturnType>
+	class Coroutine;
+
+	struct CoroFinalizer;
+
+	typedef void (*CoroThreadStackOverflowCallback_t)();
+}
+
+namespace rkit::coro::priv
+{
+	template<class TReturnType>
+	class Promise;
+}
+
+namespace rkit
+{
+	struct ICoroThread;
+
+	using VoidCoroutine = rkit::coro::Coroutine<void>;
+
+	struct CoroThreadResumer;
+	struct CoroThreadBlocker;
+	class CoroThreadBlockerAwaiter;
+
+	enum class CoroThreadState
+	{
+		kInactive,
+		kSuspended,
+		kBlocked,
+	};
+}
 
 #include "CharacterEncoding.h"
 
