@@ -41,6 +41,9 @@ namespace rgame
 
 		rkit::HashValue_t ComputeHash(rkit::HashValue_t baseHash) const;
 
+		template<class TChar>
+		void FormatValue(rkit::IFormatStringWriter<TChar> &writer) const;
+
 	private:
 		void SetFromStringView(rkit::ByteStringView bstr);
 		void SetFromUnnormalizedStringView(rkit::ByteStringView bstr);
@@ -74,6 +77,9 @@ namespace rgame
 		CIStringView SubString(size_t start, size_t length) const;
 
 		rkit::HashValue_t ComputeHash(rkit::HashValue_t baseHash) const;
+
+		template<class TChar>
+		void FormatValue(rkit::IFormatStringWriter<TChar> &writer) const;
 
 		const uint8_t *begin() const;
 		const uint8_t *end() const;
@@ -195,6 +201,13 @@ namespace rgame
 	inline rkit::HashValue_t CIString::ComputeHash(rkit::HashValue_t baseHash) const
 	{
 		return rkit::Hasher<rkit::ByteString>::ComputeHash(baseHash, m_str);
+	}
+
+	template<class TChar>
+	void CIString::FormatValue(rkit::IFormatStringWriter<TChar> &writer) const
+	{
+		const CIStringView strView = (*this);
+		return strView.FormatValue<TChar>(writer);
 	}
 
 	inline void CIString::SetFromStringView(rkit::ByteStringView bstr)
@@ -329,6 +342,12 @@ namespace rgame
 
 			return hash;
 		}
+	}
+
+	template<class TChar>
+	void CIStringView::FormatValue(rkit::IFormatStringWriter<TChar> &writer) const
+	{
+		m_str.FormatValue(writer);
 	}
 }
 

@@ -1,7 +1,9 @@
 #include "GameMain.h"
 #include "FileSystem.h"
 #include "AsyncFileLoader.h"
+#include "Console.h"
 #include "CIString.h"
+#include "Log.h"
 
 #include <rkit/Core/Future.h>
 #include <rkit/Core/Pair.h>
@@ -11,11 +13,14 @@ namespace rgame
 {
 	rkit::VoidCoroutine GameBoot(rkit::ICoroThread &thread)
 	{
+		// Cache config files
 		struct CfgWaiter
 		{
 			rkit::ByteString m_path;
 			AsyncFileLoader::FileBlobFuture_t m_contentsBlob;
 		};
+
+		LogInfo(u8"Caching configs");
 
 		rkit::ByteStringView configsPrefix = "configs";
 
@@ -38,11 +43,15 @@ namespace rgame
 				FileCache::GetInstance().CacheFile(waiter.m_path, std::move(waiter.m_contentsBlob.GetResult()));
 		}
 
+		Console::GetInstance().AddCommandAndArgs(false, "exec", "default.cfg");
+		Console::GetInstance().AddCommand(false, "d1");
+
 		co_return;
 	}
 
 	rkit::VoidCoroutine GameRunFrame(rkit::ICoroThread &thread)
 	{
+		co_await Console::GetInstance().RunPendingCommands(thread);
 		co_return;
 	}
 }

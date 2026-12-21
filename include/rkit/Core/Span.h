@@ -177,11 +177,11 @@ namespace rkit
 		size_t m_count;
 	};
 
-	template<class T, class TUserdata>
+	template<class T, class TUserdata, class TUserdataParam>
 	class CallbackSpan final : public ISpan<T>
 	{
 	public:
-		typedef T (*GetElementFunc_t)(const TUserdata &, size_t);
+		typedef T (*GetElementFunc_t)(TUserdataParam, size_t);
 
 		CallbackSpan();
 		CallbackSpan(GetElementFunc_t getElementFunc, const TUserdata &userdata, size_t count);
@@ -617,30 +617,30 @@ T rkit::SpanToISpanValueWrapper<T>::operator[](size_t index) const
 }
 
 
-template<class T, class TUserdata>
-rkit::CallbackSpan<T, TUserdata>::CallbackSpan()
+template<class T, class TUserdata, class TUserdataParam>
+rkit::CallbackSpan<T, TUserdata, TUserdataParam>::CallbackSpan()
 	: m_callback(nullptr)
 	, m_userdata()
 	, m_count(0)
 {
 }
 
-template<class T, class TUserdata>
-rkit::CallbackSpan<T, TUserdata>::CallbackSpan(GetElementFunc_t getElementFunc, const TUserdata &userdata, size_t count)
+template<class T, class TUserdata, class TUserdataParam>
+rkit::CallbackSpan<T, TUserdata, TUserdataParam>::CallbackSpan(GetElementFunc_t getElementFunc, const TUserdata &userdata, size_t count)
 	: m_callback(getElementFunc)
 	, m_userdata(userdata)
 	, m_count(count)
 {
 }
 
-template<class T, class TUserdata>
-size_t rkit::CallbackSpan<T, TUserdata>::Count() const
+template<class T, class TUserdata, class TUserdataParam>
+size_t rkit::CallbackSpan<T, TUserdata, TUserdataParam>::Count() const
 {
 	return m_count;
 }
 
-template<class T, class TUserdata>
-T rkit::CallbackSpan<T, TUserdata>::operator[](size_t index) const
+template<class T, class TUserdata, class TUserdataParam>
+T rkit::CallbackSpan<T, TUserdata, TUserdataParam>::operator[](size_t index) const
 {
 	return m_callback(m_userdata, index);
 }

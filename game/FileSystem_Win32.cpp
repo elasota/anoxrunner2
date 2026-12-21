@@ -85,8 +85,8 @@ namespace rgame
 			bool m_isDirectory = false;
 		};
 
-		static const DirectoryInfo *GetDirectorySpanCB(Directory_Win32 const *const &self, size_t index);
-		static const FileInfo *GetFileSpanCB(Directory_Win32 const *const &self, size_t index);
+		static const DirectoryInfo *GetDirectorySpanCB(const Directory_Win32 *self, size_t index);
+		static const FileInfo *GetFileSpanCB(const Directory_Win32 *self, size_t index);
 
 		rkit::Vector<FileInfo> m_files;
 		rkit::Vector<DirectoryInfo> m_directories;
@@ -131,7 +131,7 @@ namespace rgame
 	private:
 		static rkit::UniquePtr<rkit::ISeekableReadStream> OpenFileReadAbs(rkit::StringView fullPath);
 
-		static rkit::ByteStringView GetRootArchiveCB(void const *const &key, size_t index);
+		static rkit::ByteStringView GetRootArchiveCB(const void *key, size_t index);
 
 		void RecursiveScanDirectory(rkit::String path, DirScan_Win32 &dirScan, Directory_Win32 &dir, bool isRoot);
 
@@ -436,12 +436,12 @@ namespace rgame
 		return GetDirCBSpan_t(GetDirectorySpanCB, this, m_directories.Count());
 	}
 
-	const Directory_Win32::DirectoryInfo *Directory_Win32::GetDirectorySpanCB(Directory_Win32 const *const &self, size_t index)
+	const Directory_Win32::DirectoryInfo *Directory_Win32::GetDirectorySpanCB(const Directory_Win32 *self, size_t index)
 	{
 		return &self->m_directories[index];
 	}
 
-	const Directory_Win32::FileInfo *Directory_Win32::GetFileSpanCB(Directory_Win32 const *const &self, size_t index)
+	const Directory_Win32::FileInfo *Directory_Win32::GetFileSpanCB(const Directory_Win32 *self, size_t index)
 	{
 		return &self->m_files[index];
 	}
@@ -644,7 +644,7 @@ namespace rgame
 		return rkit::CallbackSpan<rkit::ByteStringView, const void *>(GetRootArchiveCB, this, m_rootArchives.Count());
 	}
 
-	rkit::ByteStringView FileSystem_Win32::GetRootArchiveCB(void const *const &key, size_t index)
+	rkit::ByteStringView FileSystem_Win32::GetRootArchiveCB(const void *key, size_t index)
 	{
 		return static_cast<const FileSystem_Win32 *>(key)->m_rootArchives[index].GetNormalizedName();
 	}

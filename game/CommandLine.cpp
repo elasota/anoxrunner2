@@ -18,7 +18,7 @@ namespace rgame
 		rkit::CallbackSpan<rkit::StringView, void *> GetUnkeyedArgs();
 
 	private:
-		static rkit::StringView GetUnkeyedArgCB(void *const & self, size_t index);
+		static rkit::StringView GetUnkeyedArgCB(void *self, size_t index);
 
 		rkit::HashMap<rkit::String, rkit::String> m_keyedValues;
 		rkit::Vector<rkit::String> m_unkeyedArgs;
@@ -48,7 +48,7 @@ namespace rgame
 		return rkit::CallbackSpan<rkit::StringView, void *>(GetUnkeyedArgCB, this, m_unkeyedArgs.Count());
 	}
 
-	rkit::StringView CommandLineImpl::GetUnkeyedArgCB(void *const &self, size_t index)
+	rkit::StringView CommandLineImpl::GetUnkeyedArgCB(void *self, size_t index)
 	{
 		return static_cast<CommandLineImpl *>(self)->m_unkeyedArgs[index];
 	}

@@ -43,7 +43,13 @@ namespace rkit
 	template<class T>
 	struct ISpan;
 
-	template<class T, class TUserdata>
+	template<class T, class TUserdata = void*, class TUserdataParam =
+		std::conditional_t<
+			std::is_pointer_v<TUserdata> || std::is_arithmetic_v<TUserdata> || std::is_enum_v<TUserdata>,
+			TUserdata,
+			const TUserdata &
+		>
+	>
 	class CallbackSpan;
 
 	template<class T>
