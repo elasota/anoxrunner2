@@ -3,6 +3,7 @@
 #include "AsyncFileLoader.h"
 #include "CIString.h"
 #include "FileBlob.h"
+#include "Keybind.h"
 #include "Log.h"
 
 #include <rkit/Core/Coroutine.h>
@@ -47,8 +48,6 @@ namespace rgame
 		void AddCommandBatch(bool atStart, const rkit::ISpan<Console::CommandBatchItem> &args);
 		rkit::VoidCoroutine RunPendingCommands(rkit::ICoroThread &thread);
 
-		void QueueCommandString(bool atStart, rkit::Span<const uint8_t> text);
-
 	private:
 		struct PendingAction
 		{
@@ -69,17 +68,32 @@ namespace rgame
 			rkit::Vector<rkit::ByteString> m_args;
 		};
 
+		struct KeyBind
+		{
+			ExecPlan m_downExecPlan;
+			ExecPlan m_upExecPlan;
+		};
+
 		static rkit::ByteStringView StaticStringViewFromStringListCB(const rkit::ByteString *userdata, size_t index);
 
+		static ExecPlan CommandStringToPlan(rkit::Span<const uint8_t> text);
 		static void AddCommandToExecPlan(ExecPlan &plan, rkit::Span<const uint8_t> line);
+		void QueuePlan(bool atStart, const ExecPlan &plan);
 		static rkit::Span<const uint8_t> ParseToken(rkit::Span<const uint8_t> &lineRef);
 
 		rkit::VoidCoroutine ExecCommand(rkit::ICoroThread &thread, const rkit::ISpan<rkit::ByteStringView> &args);
+		void BindCommand(const rkit::ISpan<rkit::ByteStringView> &args);
+		void UnbindCommand(const rkit::ISpan<rkit::ByteStringView> &args);
+		void AliasCommand(const rkit::ISpan<rkit::ByteStringView> &args);
+
+		static rkit::Optional<KeyCode> BindNameToKeyCode(rkit::ByteStringView name);
 
 		rkit::Vector<PendingAction> m_pendingActions;
 		rkit::Vector<rkit::ByteString> m_pendingArgs;
 
 		rkit::HashMap<CIString, RegisteredFunc> m_funcs;
+		rkit::HashMap<CIString, ExecPlan> m_aliases;
+		rkit::StaticArray<KeyBind, static_cast<size_t>(KeyCode::kCount)> m_bindings;
 
 		rkit::Vector<rkit::ByteString> m_currentDispatchArgs;
 	};
@@ -87,6 +101,9 @@ namespace rgame
 	ConsoleImpl::ConsoleImpl()
 	{
 		Base().RegisterMemberFunction<ConsoleImpl, &ConsoleImpl::ExecCommand>(rkit::ByteStringView("exec"), *this);
+		Base().RegisterMemberFunction<ConsoleImpl, &ConsoleImpl::BindCommand>(rkit::ByteStringView("bind"), *this);
+		Base().RegisterMemberFunction<ConsoleImpl, &ConsoleImpl::UnbindCommand>(rkit::ByteStringView("unbind"), *this);
+		Base().RegisterMemberFunction<ConsoleImpl, &ConsoleImpl::AliasCommand>(rkit::ByteStringView("alias"), *this);
 	}
 
 	void ConsoleImpl::RegisterFunction(CIString name, RegisteredFunc func)
@@ -195,7 +212,13 @@ namespace rgame
 				}
 			}
 			else
-				LogErrorFmt(u8"Unknown command {}", action.m_name);
+			{
+				const rkit::HashMap<CIString, ExecPlan>::ConstIterator_t aliasIt = m_aliases.FindPrehashed(hash, action.m_name);
+				if (aliasIt != m_aliases.end())
+					QueuePlan(true, aliasIt.Value());
+				else
+					LogErrorFmt(u8"Unknown command {}", action.m_name);
+			}
 
 			m_currentDispatchArgs.ShrinkToSize(0);
 		}
@@ -203,9 +226,9 @@ namespace rgame
 		co_return;
 	}
 
-	void ConsoleImpl::QueueCommandString(bool atStart, rkit::Span<const uint8_t> text)
+	ConsoleImpl::ExecPlan ConsoleImpl::CommandStringToPlan(rkit::Span<const uint8_t> text)
 	{
-		ExecPlan plan;
+		ConsoleImpl::ExecPlan plan;
 
 		size_t cmdStart = 0;
 
@@ -236,6 +259,11 @@ namespace rgame
 				cmdStart++;
 		}
 
+		return plan;
+	}
+
+	void ConsoleImpl::QueuePlan(bool atStart, const ExecPlan &plan)
+	{
 		rkit::CallbackSpan<Console::CommandBatchItem> batchSpan(
 			[](void *userdata, size_t index) -> Console::CommandBatchItem
 			{
@@ -255,7 +283,7 @@ namespace rgame
 
 				return item;
 			},
-			&plan,
+			const_cast<ExecPlan *>(&plan),
 			plan.m_actions.Count()
 			);
 
@@ -288,7 +316,98 @@ namespace rgame
 
 		rkit::Span<const uint8_t> execContents = fileFuture.GetResult()->GetContents();
 
-		QueueCommandString(true, execContents);
+		const ExecPlan execPlan = CommandStringToPlan(execContents);
+		QueuePlan(true, execPlan);
+	}
+
+	rkit::Optional<KeyCode> ConsoleImpl::BindNameToKeyCode(rkit::ByteStringView name)
+	{
+		AutoLowerStringView bindingName = AutoLowerStringView(name);
+		if (bindingName.Length() == 0)
+		{
+			return rkit::Optional<KeyCode>();
+		}
+
+		rkit::Optional<KeyCode> keyCode;
+		if (bindingName.Length() == 1)
+			return static_cast<KeyCode>(bindingName[0]);
+		else
+		{
+			for (const KeyCodeNameInfo &nameInfo : GetKeycodeNames())
+			{
+				if (bindingName == nameInfo.m_name)
+					return nameInfo.m_keyCode;
+			}
+		}
+
+		return rkit::Optional<KeyCode>();
+	}
+
+	void ConsoleImpl::BindCommand(const rkit::ISpan<rkit::ByteStringView> &args)
+	{
+		if (args.Count() < 2)
+		{
+			LogError(u8"'bind' requires 2 arguments");
+			return;
+		}
+
+		rkit::Optional<KeyCode> keyCode = BindNameToKeyCode(args[0]);
+
+		if (!keyCode.IsSet())
+		{
+			LogErrorFmt(u8"Unknown binding '{}'", args[0]);
+			return;
+		}
+
+		KeyBind &bind = m_bindings[static_cast<size_t>(keyCode.Get())];
+
+		rkit::ByteStringView bindText = args[1];
+		if (bindText.Length() == 0)
+		{
+			bind.m_downExecPlan = ExecPlan();
+			bind.m_upExecPlan = ExecPlan();
+		}
+		else if (bindText[0] == '+')
+		{
+			rkit::ByteString upText = rkit::ByteString("-") + bindText.SubString(1);
+			bind.m_upExecPlan = CommandStringToPlan(upText.ToSpan());
+			bind.m_downExecPlan = CommandStringToPlan(bindText.ToSpan());
+		}
+		else
+		{
+			bind.m_upExecPlan = ExecPlan();
+			bind.m_downExecPlan = CommandStringToPlan(bindText.ToSpan());
+		}
+	}
+
+	void ConsoleImpl::UnbindCommand(const rkit::ISpan<rkit::ByteStringView> &args)
+	{
+		if (args.Count() < 1)
+		{
+			LogError(u8"'unbind' requires 1 argument");
+			return;
+		}
+
+		rkit::Optional<KeyCode> keyCode = BindNameToKeyCode(args[0]);
+
+		if (!keyCode.IsSet())
+		{
+			LogErrorFmt(u8"Unknown binding '{}'", args[0]);
+			return;
+		}
+
+		m_bindings[static_cast<size_t>(keyCode.Get())] = KeyBind();
+	}
+
+	void ConsoleImpl::AliasCommand(const rkit::ISpan<rkit::ByteStringView> &args)
+	{
+		if (args.Count() < 2)
+		{
+			LogError(u8"'bind' requires 2 arguments");
+			return;
+		}
+
+		m_aliases.Set(CIString(args[0]), CommandStringToPlan(args[1].ToSpan()));
 	}
 
 	void ConsoleImpl::AddCommandToExecPlan(ExecPlan &plan, rkit::Span<const uint8_t> line)

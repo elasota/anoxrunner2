@@ -73,6 +73,7 @@ namespace rgame
 	};
 }
 
+#include <rkit/Core/Coroutine.h>
 #include "CIString.h"
 
 namespace rgame
@@ -110,8 +111,8 @@ namespace rgame
 
 		typedef rkit::VoidCoroutine(TClass:: *AsyncMemberFunc_t)(rkit::ICoroThread &thread, const rkit::ISpan<rkit::ByteStringView> &args);
 		typedef rkit::VoidCoroutine(TClass:: *const ConstAsyncMemberFunc_t)(rkit::ICoroThread &thread, const rkit::ISpan<rkit::ByteStringView> &args);
-		typedef void (*TClass:: *MemberFunc_t)(const rkit::ISpan<rkit::ByteStringView> &args);
-		typedef void (*TClass:: *const ConstMemberFunc_t)(const rkit::ISpan<rkit::ByteStringView> &args);
+		typedef void (TClass:: *MemberFunc_t)(const rkit::ISpan<rkit::ByteStringView> &args);
+		typedef void (TClass:: *const ConstMemberFunc_t)(const rkit::ISpan<rkit::ByteStringView> &args);
 
 		if constexpr (std::is_same_v<MemberFuncType_t, AsyncMemberFunc_t>
 			|| std::is_same_v<MemberFuncType_t, ConstAsyncMemberFunc_t>)
@@ -172,7 +173,7 @@ namespace rgame
 	}
 
 	template<class TClass, auto TMemberFunc>
-	void MemberFuncThunk(void *userdata, const rkit::ISpan<rkit::ByteStringView> &args)
+	void Console::MemberFuncThunk(void *userdata, const rkit::ISpan<rkit::ByteStringView> &args)
 	{
 		TClass *instance = static_cast<TClass *>(userdata);
 		(instance->*TMemberFunc)(args);

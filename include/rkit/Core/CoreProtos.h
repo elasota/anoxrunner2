@@ -2,6 +2,7 @@
 
 #include "CoreDefs.h"
 
+#include <type_traits>
 #include <cstdint>
 
 namespace rkit

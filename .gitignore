@@ -19,3 +19,4 @@ unsuccessfulbuild
 *.exp
 *.enc
 *.ifc
+*.ifc.d.json
