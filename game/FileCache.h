@@ -7,14 +7,15 @@
 
 namespace rgame
 {
+	class CIStringView;
 	class FileBlob;
 	class FileCacheImpl;
 
 	class FileCache final : public rkit::Opaque<FileCacheImpl>, public RegisteredSingleton<FileCache>
 	{
 	public:
-		rkit::RCPtr<FileBlob> FindCachedFile(rkit::ByteStringView path) const;
-		void CacheFile(rkit::ByteStringView path, rkit::RCPtr<FileBlob> fileContents);
+		rkit::RCPtr<FileBlob> FindCachedFile(CIStringView path) const;
+		void CacheFile(CIStringView path, rkit::RCPtr<FileBlob> fileContents);
 
 		static rkit::UniquePtr<FileCache> Create();
 	};

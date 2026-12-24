@@ -61,9 +61,9 @@ namespace rkit
 	{
 		virtual ~ICoroThread() {}
 
-		virtual CoroThreadState GetState() const = 0;
-		virtual CoroThreadBlockerAwaiter AwaitFuture(const FutureBase &future) = 0;
-		virtual CoroThreadBlockerAwaiter AwaitBlocker(const CoroThreadBlocker &blocker) = 0;
+		RKIT_NODISCARD virtual CoroThreadState GetState() const = 0;
+		RKIT_NODISCARD virtual CoroThreadBlockerAwaiter AwaitFuture(const FutureBase &future) = 0;
+		RKIT_NODISCARD virtual CoroThreadBlockerAwaiter AwaitBlocker(const CoroThreadBlocker &blocker) = 0;
 
 		virtual void Resume() = 0;
 		virtual bool TryUnblock() = 0;

@@ -9,10 +9,13 @@
 #include "Console.h"
 #include "Error.h"
 #include "GameThread.h"
+#include "GraphicsSubsystem.h"
 #include "Log.h"
 #include "CommandLine.h"
 #include "FileSystem.h"
-#include "GraphicsSubsystem.h"
+#include "Session.h"
+#include "Vars.h"
+#include "World.h"
 
 #include <rkit/Core/Future.h>
 
@@ -33,6 +36,7 @@ namespace rgame
 
 		LogManager::Register();
 		Console::Register();
+		VarsManager::Register();
 
 		LogInfo(u8"Starting up");
 
@@ -45,9 +49,14 @@ namespace rgame
 		IGraphicsSubsystem::Register();
 		IGraphicsSubsystem::GetInstance().CreateWindow();
 
+		LogInfo(u8"Starting game systems");
+		SessionManager::Register();
+
 		LogInfo(u8"Starting game thread");
 		GameThread::Register();
 		GameThread::GetInstance().Prelaunch();
+
+		LogInfo(u8"Startup completed");
 
 		return ProgramState::Continue;
 	}

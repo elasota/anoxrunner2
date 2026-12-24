@@ -69,7 +69,7 @@ namespace rgame
 
 			for (size_t i = 0; i < path.Length(); i++)
 			{
-				if (i == '/')
+				if (path[i] == '/')
 				{
 					firstDelimiterPos = i;
 					break;
@@ -79,7 +79,7 @@ namespace rgame
 			if (firstDelimiterPos.IsSet())
 			{
 				const rkit::HashMap<rkit::ByteString, rkit::UniquePtr<IFileSystem>>::ConstIterator_t it =
-					m_datArchives.Find(path.SubString(0, firstDelimiterPos.IsSet()));
+					m_datArchives.Find(path.SubString(0, firstDelimiterPos.Get()));
 
 				if (it != m_datArchives.end())
 				{

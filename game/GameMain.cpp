@@ -30,7 +30,7 @@ namespace rgame
 			{
 				CfgWaiter cfgWaiter;
 				cfgWaiter.m_path.Format("{}/{}", configsPrefix, name);
-				cfgWaiter.m_contentsBlob = AsyncFileLoader::GetInstance().LoadEntireFile(cfgWaiter.m_path);
+				cfgWaiter.m_contentsBlob = AsyncFileLoader::GetInstance().LoadEntireFile(CIStringView(cfgWaiter.m_path));
 
 				cfgFiles.Append(std::move(cfgWaiter));
 			});
@@ -40,7 +40,7 @@ namespace rgame
 			co_await thread.AwaitFuture(waiter.m_contentsBlob);
 
 			if (waiter.m_contentsBlob.HasResult())
-				FileCache::GetInstance().CacheFile(waiter.m_path, std::move(waiter.m_contentsBlob.GetResult()));
+				FileCache::GetInstance().CacheFile(CIStringView(waiter.m_path), std::move(waiter.m_contentsBlob.GetResult()));
 		}
 
 		Console::GetInstance().AddCommandAndArgs(false, "exec", "default.cfg");

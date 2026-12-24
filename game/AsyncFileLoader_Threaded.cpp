@@ -141,7 +141,7 @@ namespace rgame
 		}
 	}
 
-	rkit::Future<rkit::RCPtr<FileBlob>> AsyncFileLoader::LoadEntireFileInternal(rkit::ByteStringView path) const
+	rkit::Future<rkit::RCPtr<FileBlob>> AsyncFileLoader::LoadEntireFileInternal(CIStringView path) const
 	{
 		rkit::RCPtr<rkit::FutureContainer<rkit::RCPtr<FileBlob>>> futureContainer;
 		futureContainer = rkit::NewRC<rkit::FutureContainer<rkit::RCPtr<FileBlob>>>();

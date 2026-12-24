@@ -123,7 +123,10 @@
     <ClCompile Include="Mem.cpp" />
     <ClCompile Include="Mem_Win32.cpp" />
     <ClCompile Include="PathUtils.cpp" />
+    <ClCompile Include="Session.cpp" />
     <ClCompile Include="SingletonManager.cpp" />
+    <ClCompile Include="Vars.cpp" />
+    <ClCompile Include="World.cpp" />
     <ClCompile Include="ZipFileSystem.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -192,7 +195,10 @@
     <ClInclude Include="Log.h" />
     <ClInclude Include="Main.h" />
     <ClInclude Include="PathUtils.h" />
+    <ClInclude Include="Session.h" />
     <ClInclude Include="SingletonManager.h" />
+    <ClInclude Include="Vars.h" />
+    <ClInclude Include="World.h" />
     <ClInclude Include="ZipFileSystem.h" />
   </ItemGroup>
   <ItemGroup>

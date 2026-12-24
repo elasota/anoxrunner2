@@ -34,17 +34,15 @@ namespace rgame
 	class FileCacheImpl final : public rkit::OpaqueImplementation<FileCache>
 	{
 	public:
-		rkit::RCPtr<FileBlob> FindCachedFile(rkit::ByteStringView path) const;
-		void CacheFile(CIString path, rkit::RCPtr<FileBlob> fileContents);
+		rkit::RCPtr<FileBlob> FindCachedFile(CIStringView path) const;
+		void CacheFile(CIStringView path, rkit::RCPtr<FileBlob> fileContents);
 
 	private:
 		FileCacheDirectory m_cacheRootDir;
 	};
 
-	rkit::RCPtr<FileBlob> FileCacheImpl::FindCachedFile(rkit::ByteStringView unnormalizedPath) const
+	rkit::RCPtr<FileBlob> FileCacheImpl::FindCachedFile(CIStringView path) const
 	{
-		CIStringView path(unnormalizedPath);
-
 		const FileCacheDirectory *dir = &m_cacheRootDir;
 
 		size_t pathStart = 0;
@@ -98,7 +96,7 @@ namespace rgame
 		}
 	}
 
-	void FileCacheImpl::CacheFile(CIString path, rkit::RCPtr<FileBlob> contents)
+	void FileCacheImpl::CacheFile(CIStringView path, rkit::RCPtr<FileBlob> contents)
 	{
 		FileCacheDirectory *dir = &m_cacheRootDir;
 
@@ -171,12 +169,12 @@ namespace rgame
 		}
 	}
 
-	void FileCache::CacheFile(rkit::ByteStringView path, rkit::RCPtr<FileBlob> fileContents)
+	void FileCache::CacheFile(CIStringView path, rkit::RCPtr<FileBlob> fileContents)
 	{
 		Impl().CacheFile(CIString(path), std::move(fileContents));
 	}
 
-	rkit::RCPtr<FileBlob> FileCache::FindCachedFile(rkit::ByteStringView path) const
+	rkit::RCPtr<FileBlob> FileCache::FindCachedFile(CIStringView path) const
 	{
 		return Impl().FindCachedFile(path);
 	}

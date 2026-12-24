@@ -9,6 +9,7 @@ namespace rgame
 {
 	class AsyncFileLoaderImpl;
 	class FileBlob;
+	class CIStringView;
 
 	class AsyncFileLoader final : public rkit::Opaque<AsyncFileLoaderImpl>, public RegisteredSingleton<AsyncFileLoader>
 	{
@@ -16,24 +17,25 @@ namespace rgame
 		using FileBlobFuture_t = rkit::Future<rkit::RCPtr<FileBlob>>;
 
 		void RegisterDependencies() final override;
-		FileBlobFuture_t LoadEntireFile(rkit::ByteStringView path) const;
+		FileBlobFuture_t LoadEntireFile(CIStringView path) const;
 
 		static rkit::UniquePtr<AsyncFileLoader> Create();
 
 	private:
 		virtual void InternalRegisterDependencies() {}
-		FileBlobFuture_t LoadEntireFileInternal(rkit::ByteStringView path) const;
+		FileBlobFuture_t LoadEntireFileInternal(CIStringView path) const;
 	};
 }
 
 #include <rkit/Core/Future.h>
 #include <rkit/Core/StringView.h>
 
+#include "CIString.h"
 #include "FileCache.h"
 
 namespace rgame
 {
-	inline AsyncFileLoader::FileBlobFuture_t AsyncFileLoader::LoadEntireFile(rkit::ByteStringView path) const
+	inline AsyncFileLoader::FileBlobFuture_t AsyncFileLoader::LoadEntireFile(CIStringView path) const
 	{
 		rkit::RCPtr<FileBlob> cachedFile = FileCache::GetInstance().FindCachedFile(path);
 		if (cachedFile.IsValid())

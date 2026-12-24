@@ -30,6 +30,14 @@ namespace rgame
 		std::strong_ordering operator<=>(const CIString &other) const;
 		std::strong_ordering operator<=>(const CIStringView &other) const;
 
+		CIString operator+(const CIStringView &other);
+		CIString operator+(const rkit::ByteStringView &other);
+		CIString operator+(const CIString &other);
+
+		CIString &operator+=(const CIStringView &other);
+		CIString &operator+=(const rkit::ByteStringView &other);
+		CIString &operator+=(const CIString &other);
+
 		operator CIStringView() const;
 		operator rkit::ByteStringView() const;
 
@@ -166,6 +174,51 @@ namespace rgame
 	inline std::strong_ordering CIString::operator<=>(const CIStringView &other) const
 	{
 		return m_str <=> other.m_str;
+	}
+
+	inline CIString CIString::operator+(const CIStringView &other)
+	{
+		CIString result = (*this);
+		result += other;
+		return result;
+	}
+
+	inline CIString CIString::operator+(const rkit::ByteStringView &other)
+	{
+		CIString result = (*this);
+		result += other;
+		return result;
+	}
+
+	inline CIString CIString::operator+(const CIString &other)
+	{
+		CIString result = (*this);
+		result += other;
+		return result;
+	}
+
+	inline CIString &CIString::operator+=(const CIStringView &other)
+	{
+		if (other.m_isNormalized)
+			m_str += other.m_str;
+		else
+		{
+			CIString tempOther;
+			tempOther.SetFromUnnormalizedStringView(other.m_str);
+			m_str.Append(tempOther.m_str);
+		}
+
+		return *this;
+	}
+
+	inline CIString &CIString::operator+=(const rkit::ByteStringView &other)
+	{
+		return ((*this) += CIStringView(other));
+	}
+
+	inline CIString &CIString::operator+=(const CIString &other)
+	{
+		return ((*this) += CIStringView(other));
 	}
 
 	inline CIString::operator CIStringView() const

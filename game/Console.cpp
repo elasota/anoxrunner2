@@ -100,10 +100,10 @@ namespace rgame
 
 	ConsoleImpl::ConsoleImpl()
 	{
-		Base().RegisterMemberFunction<ConsoleImpl, &ConsoleImpl::ExecCommand>(rkit::ByteStringView("exec"), *this);
-		Base().RegisterMemberFunction<ConsoleImpl, &ConsoleImpl::BindCommand>(rkit::ByteStringView("bind"), *this);
-		Base().RegisterMemberFunction<ConsoleImpl, &ConsoleImpl::UnbindCommand>(rkit::ByteStringView("unbind"), *this);
-		Base().RegisterMemberFunction<ConsoleImpl, &ConsoleImpl::AliasCommand>(rkit::ByteStringView("alias"), *this);
+		Base().RegisterMemberFunction<&ConsoleImpl::ExecCommand>(rkit::ByteStringView("exec"), *this);
+		Base().RegisterMemberFunction<&ConsoleImpl::BindCommand>(rkit::ByteStringView("bind"), *this);
+		Base().RegisterMemberFunction<&ConsoleImpl::UnbindCommand>(rkit::ByteStringView("unbind"), *this);
+		Base().RegisterMemberFunction<&ConsoleImpl::AliasCommand>(rkit::ByteStringView("alias"), *this);
 	}
 
 	void ConsoleImpl::RegisterFunction(CIString name, RegisteredFunc func)

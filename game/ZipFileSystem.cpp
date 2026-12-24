@@ -516,10 +516,15 @@ namespace rgame
 		rkit::CBUniquePtr<rkit::ISeekableReadStream> compressedDataStream =
 			rkit::io::CreateRangeLimitedReadStream(rkit::DefaultMemAllocator::GetCBInstance(), std::move(mainSubStream), dataStartPos, file->m_compressedSize);
 
-		rkit::CBUniquePtr<rkit::ISeekableReadStream> decompressStream =
-			DeflateDecompressStream::CreateSeekable(std::move(compressedDataStream), static_cast<size_t>(file->m_uncompressedSize), false);
+		if (file->m_isCompressed)
+		{
+			rkit::CBUniquePtr<rkit::ISeekableReadStream> decompressStream =
+				DeflateDecompressStream::CreateSeekable(std::move(compressedDataStream), static_cast<size_t>(file->m_uncompressedSize), false);
 
-		return decompressStream;
+			return decompressStream;
+		}
+		else
+			return compressedDataStream;
 	}
 
 	bool ZipFileSystemImpl::OpenArchive(rkit::UniquePtr<rkit::ISeekableReadStream> archiveStream)
@@ -654,7 +659,26 @@ namespace rgame
 
 	rkit::CBUniquePtr<rkit::ISeekableReadStream> DatFileSystemImpl::OpenFileRead(rkit::ByteStringView path)
 	{
-		return rkit::UniquePtr<rkit::ISeekableReadStream>();
+		const AnoxFSDirectory::FileItem *file = FindFile(path);
+		if (!file)
+			return nullptr;
+
+		rkit::CBUniquePtr<rkit::ISeekableReadStream> mainSubStream = m_mpStream->CreateReadStream();
+
+		const rkit::FilePos_t dataStartPos = file->m_localHeaderPos;
+
+		rkit::CBUniquePtr<rkit::ISeekableReadStream> compressedDataStream =
+			rkit::io::CreateRangeLimitedReadStream(rkit::DefaultMemAllocator::GetCBInstance(), std::move(mainSubStream), dataStartPos, file->m_compressedSize);
+
+		if (file->m_isCompressed)
+		{
+			rkit::CBUniquePtr<rkit::ISeekableReadStream> decompressStream =
+				DeflateDecompressStream::CreateSeekable(std::move(compressedDataStream), static_cast<size_t>(file->m_uncompressedSize), true);
+
+			return decompressStream;
+		}
+		else
+			return compressedDataStream;
 	}
 
 	bool DatFileSystemImpl::OpenArchive(rkit::UniquePtr<rkit::ISeekableReadStream> archiveStream)

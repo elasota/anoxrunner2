@@ -38,16 +38,16 @@ namespace rgame
 		void RegisterFunction(rkit::ByteStringView name, AsyncConsoleFunc_t func, void *userdata);
 		void RegisterFunction(rkit::ByteStringView name, StaticAsyncConsoleFunc_t func);
 
-		template<class TClass, auto TMemberFunc>
+		template<auto TMemberFunc, class TClass>
 		void RegisterMemberFunction(CIString name, TClass& instance);
 
-		template<class TClass, auto TMemberFunc>
+		template<auto TMemberFunc, class TClass>
 		void RegisterMemberFunction(rkit::ByteStringView, TClass &instance);
 
-		template<class TClass, auto TMemberFunc>
+		template<auto TMemberFunc, class TClass>
 		void RegisterMemberFunction(CIString name, const TClass &instance);
 
-		template<class TClass, auto TMemberFunc>
+		template<auto TMemberFunc, class TClass>
 		void RegisterMemberFunction(rkit::ByteStringView, const TClass &instance);
 
 		void AddCommandBatch(bool atStart, const rkit::ISpan<CommandBatchItem> &items);
@@ -98,13 +98,13 @@ namespace rgame
 		RegisterFunction(CIString(name), func);
 	}
 
-	template<class TClass, auto TMemberFunc>
+	template<auto TMemberFunc, class TClass>
 	void Console::RegisterMemberFunction(rkit::ByteStringView name, TClass &instance)
 	{
-		RegisterMemberFunction<TClass, TMemberFunc>(CIString(name), instance);
+		RegisterMemberFunction<TMemberFunc, TClass>(CIString(name), instance);
 	}
 
-	template<class TClass, auto TMemberFunc>
+	template<auto TMemberFunc, class TClass>
 	void Console::RegisterMemberFunction(CIString name, TClass& instance)
 	{
 		using MemberFuncType_t = decltype(TMemberFunc);
@@ -132,13 +132,13 @@ namespace rgame
 		}
 	}
 
-	template<class TClass, auto TMemberFunc>
+	template<auto TMemberFunc, class TClass>
 	void Console::RegisterMemberFunction(rkit::ByteStringView name, const TClass &instance)
 	{
 		RegisterMemberFunction<TClass, TMemberFunc>(CIString(name), instance);
 	}
 
-	template<class TClass, auto TMemberFunc>
+	template<auto TMemberFunc, class TClass>
 	void Console::RegisterMemberFunction(CIString name, const TClass &instance)
 	{
 		using MemberFuncType_t = decltype(TMemberFunc);
