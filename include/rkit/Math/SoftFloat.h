@@ -1,8 +1,6 @@
 #pragma once
 
-#include "rkit/Core/CoreDefs.h"
-
-#include <stdint.h>
+#include <rkit/Core/CoreDefs.h>
 
 /*============================================================================
 
@@ -39,7 +37,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 =============================================================================*/
 
-namespace rkit { namespace math { namespace priv
+namespace rkit::math::priv
 {
 	enum
 	{
@@ -181,9 +179,9 @@ namespace rkit { namespace math { namespace priv
 	static const int64_t i64_fromNaN = (-INT64_C( 0x7FFFFFFFFFFFFFFF ) - 1);
 
 	static const uint_fast8_t extF80_roundingPrecision = 80;
-} } } // rkit::math::priv
+} // rkit::math::priv
 
-namespace rkit { namespace math
+namespace rkit::math
 {
 	class SoftFloat64;
 	class SoftFloat32;
@@ -274,13 +272,13 @@ namespace rkit { namespace math
 	private:
 		priv::extFloat80M m_f;
 	};
-} }
+}
 
 #include "BitOps.h"
 #include "ExtendedOps.h"
 
 // SoftFloat implementations
-namespace rkit { namespace math { namespace priv
+namespace rkit::math::priv
 {
 	inline void softfloat_raiseFlags(uint_fast8_t)
 	{
@@ -1872,11 +1870,11 @@ namespace rkit { namespace math { namespace priv
 
 
 
-} } } // rkit::math::priv
+} // rkit::math::priv
 
 #include <string.h>
 
-namespace rkit { namespace math
+namespace rkit::math
 {
 	inline SoftFloat64::SoftFloat64()
 		: m_f{ 0 }
@@ -2066,5 +2064,5 @@ namespace rkit { namespace math
 		return priv::extF80_roundToInt(m_f, priv::softfloat_round_min, false);
 	}
 
-} } // rkit::math
+} // rkit::math
 

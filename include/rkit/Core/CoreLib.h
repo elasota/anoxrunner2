@@ -29,6 +29,8 @@ namespace rkit::io
 	RKIT_NODISCARD RKIT_CORELIB_API CBUniquePtr<IMutexProtectedWriteStream> CreateMutexProtectedWriteStream(ICallbackMemAllocator &memAlloc, CBUniquePtr<ISeekableReadWriteStream> stream);
 	RKIT_NODISCARD RKIT_CORELIB_API CBUniquePtr<IMutexProtectedReadWriteStream> CreateMutexProtectedReadWriteStream(ICallbackMemAllocator &memAlloc, CBUniquePtr<ISeekableReadWriteStream> stream);
 	RKIT_NODISCARD RKIT_CORELIB_API CBUniquePtr<ISeekableReadStream> CreateRangeLimitedReadStream(ICallbackMemAllocator &memAlloc, CBUniquePtr<ISeekableReadStream> stream, FilePos_t startPos, FilePos_t length);
+	RKIT_NODISCARD RKIT_CORELIB_API CBUniquePtr<ISeekableReadStream> CreateMemoryReadStream(ICallbackMemAllocator &memAlloc, rkit::Span<const uint8_t> contents);
+	RKIT_NODISCARD RKIT_CORELIB_API CBUniquePtr<ISeekableReadWriteStream> CreateMemoryReadWriteStream(ICallbackMemAllocator &memAlloc, rkit::Span<uint8_t> contents);
 }
 
 namespace rkit::text::formatters

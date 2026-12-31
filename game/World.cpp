@@ -1,7 +1,10 @@
 #include "World.h"
 
 #include "AsyncFileLoader.h"
+#include "BSPModel.h"
+#include "BSPParser.h"
 #include "Console.h"
+#include "FileBlob.h"
 #include "GraphicsSubsystem.h"
 #include "Log.h"
 
@@ -46,6 +49,8 @@ namespace rgame
 
 	rkit::VoidCoroutine WorldManager::LoadMap(rkit::ICoroThread &thread, CIString mapName, bool loadEntities)
 	{
+		mapName = "basement";
+
 		rkit::Future<rkit::RCPtr<FileBlob>> fileBlobFuture = AsyncFileLoader::GetInstance().LoadEntireFile(CIString("maps/") + mapName + ".bsp");
 
 		co_await thread.AwaitFuture(fileBlobFuture);
@@ -55,7 +60,16 @@ namespace rgame
 			co_return;
 		}
 
-			LogErrorFmt(u8"Map load not yet implemented", mapName);
+		const FileBlob &blob = *fileBlobFuture.GetResult();
+		rkit::Optional<BSPParseResult> parseResult = BSPParser::ParseModel(blob.GetContents());
+
+		if (!parseResult.IsSet())
+		{
+			LogErrorFmt(u8"Failed to load map '{}'", mapName);
+			co_return;
+		}
+
+		LogError(u8"Map load not yet implemented");
 		co_return;
 	}
 

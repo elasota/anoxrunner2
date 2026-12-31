@@ -1,11 +1,9 @@
 #pragma once
 
-#include "rkit/Core/Platform.h"
-#include "rkit/Core/IntList.h"
+#include <rkit/Core/Platform.h>
+#include <rkit/Core/IntList.h>
 
-#include "VecProto.h"
-
-#include <type_traits>
+#include <rkit/Core/CoreProtos.h>
 
 #if RKIT_PLATFORM_ARCH_HAVE_SSE
 #include <xmmintrin.h>
@@ -20,7 +18,8 @@ namespace rkit
 	class Span;
 }
 
-namespace rkit { namespace math { namespace priv {
+namespace rkit::math::priv
+{
 	template<class TComponent, size_t TSize>
 	struct VecStorageResolver;
 
@@ -432,9 +431,10 @@ namespace rkit { namespace math { namespace priv {
 		typedef VecSSEFloatStorage<2> Type_t;
 	};
 #endif
-} } }
+}
 
-namespace rkit { namespace math {
+namespace rkit::math
+{
 	template<class TComponent, size_t TSize>
 	class Vec final : public priv::VecStorageResolver<TComponent, TSize>::Type_t
 	{
@@ -615,17 +615,18 @@ namespace rkit { namespace math {
 	private:
 		explicit Vec(const StorageType_t &storage);
 	};
-} }
+}
 
-#include "rkit/Core/RKitAssert.h"
-#include "rkit/Core/StaticBoolArray.h"
-#include "rkit/Core/Algorithm.h"
-#include "rkit/Core/TypeList.h"
-#include "rkit/Math/Functions.h"
+#include <rkit/Core/RKitAssert.h>
+#include <rkit/Core/StaticBoolArray.h>
+#include <rkit/Core/Algorithm.h>
+#include <rkit/Core/TypeList.h>
+#include <rkit/Math/Functions.h>
 
 #include <string.h>
 
-namespace rkit { namespace math {
+namespace rkit::math
+{
 	template<class TComponent, size_t TSize>
 	template<class... TParam>
 	inline Vec<TComponent, TSize>::Vec(const TParam&... params)
@@ -799,9 +800,10 @@ namespace rkit { namespace math {
 	{
 		return a.template Swizzle<1, 2, 0>() * b.template Swizzle<2, 0, 1>() - a.template Swizzle<2, 0, 1>() * b.template Swizzle<1, 2, 0>();
 	}
-} }
+}
 
-namespace rkit { namespace math { namespace priv {
+namespace rkit::math::priv
+{
 	template<size_t... TIndexes>
 	template<size_t TSize>
 	void IndexChecker<TIndexes...>::Check()
@@ -1260,4 +1262,4 @@ namespace rkit { namespace math { namespace priv {
 		return VecSSEFloatStorage<TSize>(_mm_xor_ps(xorMask, m_v));
 	}
 #endif
-} } }
+}
